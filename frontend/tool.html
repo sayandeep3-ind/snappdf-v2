@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>__TOOL_TITLE__</title>
+  <meta name="description" content="__TOOL_DESC__" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: #f8fafc; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
+    a { text-decoration: none; color: inherit; }
+
+    .navbar { position: sticky; top: 0; z-index: 200; background: #fff; border-bottom: 1px solid #e2e8f0; padding: 0 24px; height: 60px; display: flex; align-items: center; gap: 18px; box-shadow: 0 1px 6px rgba(15,23,42,0.04); }
+    .logo { font-weight: 900; font-size: 20px; letter-spacing: -0.5px; color: #0f172a; }
+    .logo span { color: #16a34a; }
+    .nav-links { display: flex; align-items: center; gap: 4px; flex: 1; }
+    .nav-item { padding: 8px 11px; border-radius: 7px; font-size: 13.5px; font-weight: 600; color: #334155; cursor: pointer; background: transparent; border: none; white-space: nowrap; }
+    .nav-item:hover { background: #f1f5f9; }
+    .nav-item.active { background: #dcfce7; color: #15803d; }
+
+    .mega-menu { position: fixed; top: 60px; left: 50%; transform: translateX(-50%); width: min(1060px, 95vw); max-height: 80vh; overflow-y: auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 0 0 14px 14px; box-shadow: 0 22px 48px rgba(15,23,42,0.16); padding: 22px 26px; display: none; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 20px; z-index: 250; }
+    .mega-menu.open { display: grid; }
+    .mega-col h4 { font-size: 11px; text-transform: uppercase; color: #64748b; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid #f1f5f9; }
+    .mega-link { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+    .mega-link:hover { background: #f0fdf4; color: #15803d; }
+    .mega-link.soon { opacity: 0.55; }
+
+    .tool-hero { text-align: center; padding: 42px 20px 26px; max-width: 840px; margin: 0 auto; width: 100%; }
+    .tool-hero h1 { font-size: 32px; font-weight: 900; color: #0f172a; margin-bottom: 8px; }
+    .tool-hero p.lead { font-size: 15.5px; color: #475569; margin-bottom: 24px; }
+
+    .upload-box { background: #fff; border: 2px dashed #86efac; border-radius: 16px; padding: 38px 26px; text-align: center; cursor: pointer; transition: 0.15s; box-shadow: 0 8px 24px rgba(15,23,42,0.05); }
+    .upload-box:hover, .upload-box.dragover { border-color: #16a34a; background: #f0fdf4; }
+    .upload-btn { display: inline-flex; align-items: center; gap: 8px; background: #16a34a; color: #fff; border: none; padding: 14px 30px; border-radius: 10px; font-size: 15.5px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 18px rgba(22,163,74,0.26); }
+    .upload-btn:hover { background: #15803d; }
+    .privacy-line { margin-top: 14px; font-size: 12.5px; color: #64748b; }
+
+    .workspace-card { display: none; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 24px; max-width: 980px; width: calc(100% - 32px); margin: 0 auto 36px; box-shadow: 0 8px 24px rgba(15,23,42,0.06); }
+    .workspace-card.open { display: block; }
+    .ws-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; margin-bottom: 18px; }
+    .ws-top h2 { font-size: 16px; font-weight: 800; }
+
+    .btn { padding: 8px 14px; border-radius: 7px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn:hover { background: #f1f5f9; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-green { background: #16a34a; border-color: #15803d; color: #fff; font-weight: 700; padding: 10px 22px; font-size: 14px; }
+    .btn-green:hover { background: #15803d; }
+
+    .file-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+    .file-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border: 1px solid #e2e8f0; border-radius: 9px; background: #f8fafc; font-size: 13.5px; font-weight: 600; }
+    .file-row .meta { color: #64748b; font-weight: 500; font-size: 12px; margin-left: 6px; }
+    .file-actions { display: flex; gap: 6px; }
+
+    .thumb-toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .thumb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .thumb-card { border: 2px solid #e2e8f0; border-radius: 10px; padding: 8px; background: #fff; text-align: center; cursor: pointer; transition: 0.12s; position: relative; }
+    .thumb-card:hover { border-color: #94a3b8; }
+    .thumb-card.marked-delete { border-color: #ef4444; background: #fef2f2; opacity: 0.65; }
+    .thumb-card.marked-keep { border-color: #16a34a; background: #f0fdf4; }
+    .thumb-img-wrap { height: 180px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 6px; background: #f8fafc; border-radius: 5px; }
+    .thumb-img-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.15s; }
+    .thumb-label { font-size: 12px; font-weight: 700; color: #334155; }
+    .thumb-btns { display: flex; justify-content: center; gap: 4px; margin-top: 6px; }
+    .thumb-btns button { padding: 3px 7px; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 5px; background: #fff; cursor: pointer; font-weight: 700; }
+    .thumb-badge { position: absolute; top: 8px; right: 8px; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 99px; color: #fff; }
+
+    .crop-stage-wrap { display: flex; justify-content: center; margin-bottom: 18px; overflow: auto; }
+    .crop-stage { position: relative; display: inline-block; user-select: none; box-shadow: 0 4px 18px rgba(0,0,0,0.12); }
+    .crop-stage img { display: block; max-width: 100%; max-height: 540px; pointer-events: none; }
+    .crop-rect { position: absolute; border: 2px solid #2563eb; background: rgba(37,99,235,0.12); box-shadow: 0 0 0 9999px rgba(15,23,42,0.38); cursor: move; }
+    .crop-handle { position: absolute; width: 12px; height: 12px; background: #fff; border: 2px solid #2563eb; border-radius: 50%; }
+    .crop-handle.nw { left: -6px; top: -6px; cursor: nwse-resize; }
+    .crop-handle.ne { right: -6px; top: -6px; cursor: nesw-resize; }
+    .crop-handle.sw { left: -6px; bottom: -6px; cursor: nesw-resize; }
+    .crop-handle.se { right: -6px; bottom: -6px; cursor: nwse-resize; }
+
+    .opt-grid { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; margin-bottom: 16px; }
+    .opt-card { flex: 1; min-width: 175px; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 13px; cursor: pointer; }
+    .opt-card.active { border-color: #16a34a; background: #f0fdf4; }
+    .opt-card h4 { font-size: 14px; font-weight: 800; margin-bottom: 3px; }
+    .opt-card p { font-size: 12px; color: #64748b; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .field label { font-size: 12.5px; font-weight: 700; color: #334155; }
+    .field input[type="text"], .field input[type="password"], .field input[type="number"], .field select {
+      padding: 8px 11px; border: 1.5px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; background: #fff; width: 100%;
+    }
+    .field input[type="color"] { width: 46px; height: 36px; border: 1.5px solid #cbd5e1; border-radius: 8px; cursor: pointer; padding: 2px; background: #fff; }
+    .chk-row { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; font-size: 13.5px; font-weight: 600; color: #334155; }
+    .chk-row label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .hint-pill { font-size: 12px; color: #475569; background: #f1f5f9; padding: 8px 12px; border-radius: 8px; margin-bottom: 14px; }
+
+    .text-preview-box { display: none; margin-top: 16px; }
+    .text-preview-box textarea { width: 100%; min-height: 220px; padding: 12px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-family: Consolas, monospace; font-size: 12.5px; resize: vertical; background: #f8fafc; }
+
+    .result-banner { display: none; margin-top: 16px; padding: 14px 18px; border-radius: 10px; background: #ecfdf5; border: 1px solid #86efac; color: #065f46; font-weight: 700; font-size: 13.5px; }
+    .result-banner.open { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    .guide-section { max-width: 840px; margin: 16px auto 48px; padding: 24px 26px; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; width: calc(100% - 32px); }
+    .guide-section h2 { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+    .guide-section ol { padding-left: 20px; color: #475569; font-size: 14px; line-height: 1.8; }
+    .soon-box { max-width: 600px; margin: 20px auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 32px; text-align: center; }
+
+    @media (max-width: 820px) { .nav-links .quick-link { display: none; } }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <a href="/" class="logo" id="navBrand">Snap<span>PDF</span></a>
+    <div class="nav-links" id="navLinks">
+      <button class="nav-item" id="allToolsBtn" onclick="toggleMega(event)">All Tools ▾</button>
+    </div>
+    <a href="/#pricing" class="nav-item">Pricing</a>
+  </nav>
+  <div class="mega-menu" id="megaMenu"></div>
+
+  <section class="tool-hero">
+    <h1 id="toolHeading">Loading tool...</h1>
+    <p class="lead" id="toolSub"></p>
+
+    <div id="uploadZoneWrap">
+      <input type="file" id="toolFileInput" hidden />
+      <div class="upload-box" id="dropBox" onclick="document.getElementById('toolFileInput').click()">
+        <button class="upload-btn" type="button" id="uploadBtnLabel">📂 Upload PDF file</button>
+        <p style="margin-top:10px; font-size:13px; color:#64748b;">or drag and drop files here</p>
+      </div>
+      <div class="privacy-line" id="privacyLine"></div>
+    </div>
+
+    <div class="soon-box" id="soonBox" style="display:none;">
+      <h2 style="margin-bottom:8px;">☁️ Scheduled for Cloud Launch (Phase 3)</h2>
+      <p style="color:#64748b; font-size:14px; margin-bottom:18px;">This converter requires Linux cloud server engines (LibreOffice / headless browser) and will activate once hosted online.</p>
+      <a href="/" class="btn btn-green">← Browse All Ready Tools</a>
+    </div>
+  </section>
+
+  <section class="workspace-card" id="workspaceCard">
+    <div class="ws-top">
+      <h2 id="wsTitle">Ready</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="addMoreBtn" style="display:none;" onclick="document.getElementById('toolFileInput').click()">➕ Add More Files</button>
+        <button class="btn" onclick="resetWorkspace()">↺ Start Over</button>
+      </div>
+    </div>
+    <div id="wsBody"></div>
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding-top:12px; border-top:1px solid #f1f5f9;">
+      <span id="wsStatus" style="font-size:13px; color:#475569; font-weight:600;"></span>
+      <button class="btn btn-green" id="runActionBtn" onclick="runToolAction()">Process & Download</button>
+    </div>
+    <div class="result-banner" id="resultBanner">
+      <span id="resultMsg">Done!</span>
+      <a href="/" class="btn">Try Another Tool →</a>
+    </div>
+    <div class="text-preview-box" id="textPreviewBox">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <strong style="font-size:13px;">Extracted Text Preview</strong>
+        <button class="btn" style="padding:5px 10px;" onclick="copyExtractedText()">📋 Copy All Text</button>
+      </div>
+      <textarea id="extractedTextArea" readonly></textarea>
+    </div>
+  </section>
+
+  <section class="guide-section" id="guideSection" style="display:none;">
+    <h2 id="guideTitle">How to use this tool</h2>
+    <ol id="guideSteps"></ol>
+  </section>
+
+  <script>
+    const CURRENT_SLUG = "__TOOL_SLUG__";
+    let toolMeta = null, uploadedFiles = [], previewPages = [], pageState = [];
+    let compressLevel = "medium", splitMode = "all", flattenMode = "forms", splitDir = "vertical";
+    let cropFrac = { left: 0.06, top: 0.06, right: 0.94, bottom: 0.94 };
+
+    function fmtBytes(b) {
+      if (b < 1024) return b + " B";
+      if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
+      return (b / 1048576).toFixed(2) + " MB";
+    }
+    function recordRecent(filename) {
+      try {
+        let list = JSON.parse(localStorage.getItem("snappdf_recent_v1") || "[]");
+        list = [{ filename, slug: CURRENT_SLUG, toolName: toolMeta.name, ts: Date.now() }, ...list.filter(x => !(x.filename === filename && x.slug === CURRENT_SLUG))].slice(0, 8);
+        localStorage.setItem("snappdf_recent_v1", JSON.stringify(list));
+      } catch {}
+    }
+    function toggleMega(ev) { ev.stopPropagation(); document.getElementById("megaMenu").classList.toggle("open"); }
+    document.addEventListener("click", e => {
+      if (!e.target.closest("#megaMenu") && !e.target.closest("#allToolsBtn")) document.getElementById("megaMenu").classList.remove("open");
+    });
+
+    async function initPage() {
+      const data = await fetch("/api/catalog").then(r => r.json());
+      toolMeta = data.tools.find(t => t.slug === CURRENT_SLUG);
+      const b = data.brand;
+      document.getElementById("navBrand").innerHTML = b.accent_part && b.name.includes(b.accent_part)
+        ? b.name.replace(b.accent_part, `<span>${b.accent_part}</span>`) : b.name;
+      document.getElementById("privacyLine").textContent = b.privacy_note;
+
+      const navLinks = document.getElementById("navLinks");
+      data.top_nav.forEach(t => {
+        const a = document.createElement("a"); a.href = "/" + t.slug;
+        a.className = "nav-item quick-link" + (t.slug === CURRENT_SLUG ? " active" : "");
+        a.textContent = t.name; navLinks.appendChild(a);
+      });
+      const mega = document.getElementById("megaMenu");
+      data.categories.filter(c => c.name !== "Most Popular").forEach(cat => {
+        const col = document.createElement("div"); col.className = "mega-col"; col.innerHTML = `<h4>${cat.name}</h4>`;
+        cat.tools.forEach(t => {
+          const a = document.createElement("a"); a.href = "/" + t.slug; a.className = "mega-link" + (t.ready ? "" : " soon");
+          a.innerHTML = `<span>${t.icon}</span><span>${t.name}</span>`; col.appendChild(a);
+        });
+        mega.appendChild(col);
+      });
+
+      document.getElementById("toolHeading").textContent = `${toolMeta.icon} ${toolMeta.name}`;
+      document.getElementById("toolSub").textContent = toolMeta.short;
+      if (!toolMeta.ready) {
+        document.getElementById("uploadZoneWrap").style.display = "none";
+        document.getElementById("soonBox").style.display = "block";
+        return;
+      }
+
+      const inp = document.getElementById("toolFileInput");
+      if (toolMeta.kind === "merge" || toolMeta.kind === "alternate_mix") { inp.accept = "application/pdf"; inp.multiple = true; }
+      else if (toolMeta.kind === "jpg_to_pdf") { inp.accept = "image/png,image/jpeg,image/webp,image/bmp"; inp.multiple = true; }
+      else { inp.accept = "application/pdf"; inp.multiple = false; }
+      document.getElementById("uploadBtnLabel").textContent = "📂 " + (toolMeta.cta || "Upload PDF file");
+
+      if (toolMeta.steps?.length) {
+        document.getElementById("guideSection").style.display = "block";
+        document.getElementById("guideTitle").textContent = `How to use ${toolMeta.name}`;
+        document.getElementById("guideSteps").innerHTML = toolMeta.steps.map(s => `<li>${s}</li>`).join("");
+      }
+    }
+
+    const dropBox = document.getElementById("dropBox");
+    dropBox.addEventListener("dragover", e => { e.preventDefault(); dropBox.classList.add("dragover"); });
+    dropBox.addEventListener("dragleave", () => dropBox.classList.remove("dragover"));
+    dropBox.addEventListener("drop", e => { e.preventDefault(); dropBox.classList.remove("dragover"); handleFiles(e.dataTransfer.files); });
+    document.getElementById("toolFileInput").addEventListener("change", e => { handleFiles(e.target.files); e.target.value = ""; });
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList || []); if (!files.length) return;
+      document.getElementById("resultBanner").classList.remove("open");
+      document.getElementById("textPreviewBox").style.display = "none";
+
+      if (toolMeta.kind === "merge" || toolMeta.kind === "jpg_to_pdf") uploadedFiles.push(...files);
+      else if (toolMeta.kind === "alternate_mix") uploadedFiles = [...uploadedFiles, ...files].slice(0, 2);
+      else uploadedFiles = [files[0]];
+
+      recordRecent(uploadedFiles[0].name);
+      document.getElementById("uploadZoneWrap").style.display = "none";
+      document.getElementById("workspaceCard").classList.add("open");
+      const showAdd = toolMeta.kind === "merge" || toolMeta.kind === "jpg_to_pdf" || (toolMeta.kind === "alternate_mix" && uploadedFiles.length < 2);
+      document.getElementById("addMoreBtn").style.display = showAdd ? "inline-flex" : "none";
+      document.getElementById("addMoreBtn").textContent = toolMeta.kind === "alternate_mix" ? "➕ Add File 2 (Even Pages)" : "➕ Add More Files";
+      await renderToolWorkspace();
+    }
+
+    function resetWorkspace() {
+      uploadedFiles = []; previewPages = []; pageState = [];
+      document.getElementById("workspaceCard").classList.remove("open");
+      document.getElementById("uploadZoneWrap").style.display = "block";
+      document.getElementById("resultBanner").classList.remove("open");
+      document.getElementById("textPreviewBox").style.display = "none";
+    }
+
+    async function loadPreview(firstOnly = false) {
+      document.getElementById("wsBody").innerHTML = `<p style="padding:24px;text-align:center;color:#64748b;font-weight:600;">⏳ Rendering page preview...</p>`;
+      const fd = new FormData(); fd.append("file", uploadedFiles[0]); fd.append("first_only", firstOnly ? "true" : "false");
+      const res = await fetch("/api/tools/preview", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) { alert(data.detail || "Could not preview PDF."); resetWorkspace(); return null; }
+      previewPages = data.pages;
+      pageState = previewPages.map(p => ({ page: p.page_num, rotate: 0, deleted: false, selected: false }));
+      return data;
+    }
+
+    async function renderToolWorkspace() {
+      const k = toolMeta.kind, body = document.getElementById("wsBody"), status = document.getElementById("wsStatus"), btn = document.getElementById("runActionBtn");
+      document.getElementById("wsTitle").textContent = uploadedFiles.length === 1
+        ? `${uploadedFiles[0].name} (${fmtBytes(uploadedFiles[0].size)})` : `${uploadedFiles.length} files selected`;
+
+      if (k === "merge" || k === "jpg_to_pdf") {
+        renderMultiFileUI();
+        btn.textContent = k === "merge" ? "🔗 Merge PDF Files" : "📸 Convert Images to PDF";
+        status.textContent = k === "merge" ? "Reorder files using ↑ / ↓ arrows, then merge." : "Reorder photos and choose page layout.";
+      } else if (k === "alternate_mix") {
+        renderAltMixUI();
+        btn.textContent = "🔀 Mix Odd & Even PDFs";
+      } else if (["delete", "extract", "organize", "rotate"].includes(k)) {
+        const info = await loadPreview(false); if (!info) return;
+        renderThumbGridUI(info.page_count);
+        btn.textContent = { delete: "🗑️ Delete Marked Pages", extract: "📄 Extract Selected Pages", organize: "🗂️ Save Organized PDF", rotate: "🔄 Save Rotated PDF" }[k];
+      } else if (k === "split") {
+        const info = await loadPreview(true); if (!info) return;
+        splitMode = "all";
+        body.innerHTML = `<div class="opt-grid">
+          <div class="opt-card active" id="sp_all" onclick="pickSplit('all')"><h4>Every Page</h4><p>Extract all ${info.page_count} pages into separate PDFs</p></div>
+          <div class="opt-card" id="sp_every" onclick="pickSplit('every')"><h4>Every N Pages</h4><p>Split into fixed-size chunks</p></div>
+          <div class="opt-card" id="sp_ranges" onclick="pickSplit('ranges')"><h4>Custom Ranges</h4><p>Exact ranges like 1-3, 4-6</p></div>
+        </div><div id="splitExtra"></div>`;
+        btn.textContent = "✂️ Split PDF"; status.textContent = `Total pages: ${info.page_count}`;
+      } else if (k === "split_half") {
+        splitDir = "vertical";
+        body.innerHTML = `<div class="opt-grid">
+          <div class="opt-card active" id="sh_vertical" onclick="pickSplitHalf('vertical')"><h4>📖 Split Vertically (Left & Right)</h4><p>Best for two-page book spreads</p></div>
+          <div class="opt-card" id="sh_horizontal" onclick="pickSplitHalf('horizontal')"><h4>📑 Split Horizontally (Top & Bottom)</h4><p>Best for stacked half-page flyers</p></div>
+        </div><div class="chk-row"><label><input type="checkbox" id="shRtl" /> Right-to-Left order (Right page first)</label></div>`;
+        btn.textContent = "📖 Split Pages in Half"; status.textContent = "Doubles page count into clean single pages.";
+      } else if (k === "split_size") {
+        body.innerHTML = `<div class="field" style="max-width:280px;"><label>Max Size Per Split File (MB)</label><input type="number" id="splitMaxMb" value="2" min="0.2" max="100" step="0.5" /></div>`;
+        btn.textContent = "⚖️ Split by Size"; status.textContent = `Original file size: ${fmtBytes(uploadedFiles[0].size)}`;
+      } else if (k === "compress") {
+        compressLevel = "medium";
+        body.innerHTML = `<div class="opt-grid">
+          <div class="opt-card" id="cp_low" onclick="pickCompress('low')"><h4>Light Compression</h4><p>Highest image quality</p></div>
+          <div class="opt-card active" id="cp_medium" onclick="pickCompress('medium')"><h4>Balanced (Recommended)</h4><p>Great quality & size savings</p></div>
+          <div class="opt-card" id="cp_high" onclick="pickCompress('high')"><h4>Maximum Compression</h4><p>Smallest file for email/web</p></div>
+        </div>`;
+        btn.textContent = "🗜️ Compress PDF"; status.textContent = `Original size: ${fmtBytes(uploadedFiles[0].size)}`;
+      } else if (k === "crop") {
+        const info = await loadPreview(true); if (!info) return;
+        cropFrac = { left: 0.06, top: 0.06, right: 0.94, bottom: 0.94 };
+        renderCropUI(info.pages[0], info.page_count); btn.textContent = "🔲 Crop PDF";
+      } else if (k === "protect") {
+        body.innerHTML = `<div class="field" style="max-width:340px;"><label>Password to Open PDF</label><input type="password" id="protPw" placeholder="Enter strong password..." /></div>
+          <div class="chk-row"><label><input type="checkbox" id="protPrint" checked /> Allow printing</label><label><input type="checkbox" id="protCopy" checked /> Allow copying text</label></div>`;
+        btn.textContent = "🔒 Encrypt & Download"; status.textContent = "Uses 256-bit AES PDF encryption.";
+      } else if (k === "unlock") {
+        body.innerHTML = `<div class="field" style="max-width:340px;"><label>Current PDF Password</label><input type="password" id="unlockPw" placeholder="Enter current password..." /></div>`;
+        btn.textContent = "🔓 Unlock & Download"; status.textContent = "Removes encryption cleanly.";
+      } else if (k === "watermark") {
+        body.innerHTML = `<div class="form-grid">
+          <div class="field"><label>Watermark Text</label><input type="text" id="wmText" value="CONFIDENTIAL" /></div>
+          <div class="field"><label>Layout</label><select id="wmLayout"><option value="center">Single Centered</option><option value="tile">Tiled Pattern (2×3)</option><option value="top">Top Banner</option><option value="bottom">Bottom Banner</option></select></div>
+          <div class="field"><label>Angle</label><select id="wmAngle"><option value="45">Diagonal Up (+45°)</option><option value="0">Horizontal (0°)</option><option value="-45">Diagonal Down (-45°)</option><option value="60">Steep (+60°)</option></select></div>
+          <div class="field"><label>Font Size (pt)</label><input type="number" id="wmSize" value="54" min="16" max="140" /></div>
+          <div class="field"><label>Opacity: <span id="wmOpVal">28%</span></label><input type="range" id="wmOp" min="0.08" max="0.85" step="0.02" value="0.28" oninput="document.getElementById('wmOpVal').textContent=Math.round(this.value*100)+'%'" /></div>
+          <div class="field"><label>Color</label><input type="color" id="wmColor" value="#dc2626" /></div>
+        </div>`;
+        btn.textContent = "💧 Add Watermark"; status.textContent = "Applies transparent watermark across every page.";
+      } else if (k === "flatten") {
+        flattenMode = "forms";
+        body.innerHTML = `<div class="opt-grid">
+          <div class="opt-card active" id="fl_forms" onclick="pickFlatten('forms')"><h4>Forms & Annotations Only</h4><p>Bakes filled inputs & comments while keeping text selectable</p></div>
+          <div class="opt-card" id="fl_raster" onclick="pickFlatten('raster')"><h4>Full Visual Flatten</h4><p>Converts every page to a locked, non-editable print image</p></div>
+        </div>`;
+        btn.textContent = "📋 Flatten PDF"; status.textContent = "Permanently locks edits and form fields.";
+      } else if (k === "pdf_to_jpg") {
+        body.innerHTML = `<div class="form-grid">
+          <div class="field"><label>Image Format</label><select id="p2jFmt"><option value="jpg">JPG (Smaller)</option><option value="png">PNG (Lossless)</option></select></div>
+          <div class="field"><label>Resolution (DPI)</label><select id="p2jDpi"><option value="150">150 DPI (Standard)</option><option value="200">200 DPI (High)</option><option value="300">300 DPI (Print)</option></select></div>
+        </div>`;
+        btn.textContent = "🖼️ Convert to Images"; status.textContent = "Multi-page PDFs download as a ZIP.";
+      } else if (k === "pdf_to_text") {
+        body.innerHTML = `<div class="chk-row"><label><input type="checkbox" id="p2tHdr" checked /> Include page headers (=== Page 1 ===)</label></div>`;
+        btn.textContent = "📝 Extract Text (.txt)"; status.textContent = "Downloads .txt and shows instant copy preview below.";
+      } else if (k === "pdf_to_excel") {
+        body.innerHTML = `<div class="field" style="max-width:340px;"><label>Output Format</label><select id="p2xFmt">
+          <option value="csv">Excel-Ready CSV (Instant, zero setup)</option>
+          <option value="xlsx">Native Excel Workbook (.xlsx — requires openpyxl)</option>
+        </select></div>`;
+        btn.textContent = "📊 Extract Tables"; status.textContent = "Detects tables on every page automatically.";
+      } else if (k === "pdf_to_word") {
+        body.innerHTML = `<div class="hint-pill">Converts digital PDFs into editable <b>.docx</b> files using <code>pdf2docx</code>. If not installed yet, run <code>pip install pdf2docx</code> once in VS Code terminal.</div>`;
+        btn.textContent = "📘 Convert to Word (.docx)"; status.textContent = "Preserves paragraphs, tables, and images.";
+      } else if (k === "page_numbers") {
+        body.innerHTML = `<div class="form-grid">
+          <div class="field"><label>Position</label><select id="pnPos">
+            <option value="bottom-center">Bottom Center</option><option value="bottom-right">Bottom Right</option><option value="bottom-left">Bottom Left</option>
+            <option value="top-center">Top Center</option><option value="top-right">Top Right</option><option value="top-left">Top Left</option>
+          </select></div>
+          <div class="field"><label>Format</label><select id="pnFmt">
+            <option value="Page {n} of {total}">Page 1 of 10</option><option value="{n} / {total}">1 / 10</option><option value="{n}">1, 2, 3...</option><option value="- {n} -">- 1 -</option>
+          </select></div>
+          <div class="field"><label>Start Number</label><input type="number" id="pnStart" value="1" min="1" /></div>
+          <div class="field"><label>Font Size (pt)</label><input type="number" id="pnSize" value="10" min="6" max="32" /></div>
+          <div class="field"><label>Color</label><input type="color" id="pnColor" value="#334155" /></div>
+        </div>`;
+        btn.textContent = "🔢 Add Page Numbers"; status.textContent = "Numbers every page cleanly.";
+      } else if (k === "header_footer" || k === "bates") {
+        const isBates = k === "bates";
+        body.innerHTML = `<div class="hint-pill">Supported smart tokens: <code>{page}</code>, <code>{total}</code>, <code>{date}</code>, <code>{bates}</code></div>
+          <div class="form-grid">
+            <div class="field"><label>Header Left</label><input type="text" id="hfHL" placeholder="e.g. Company Name" /></div>
+            <div class="field"><label>Header Center</label><input type="text" id="hfHC" placeholder="e.g. Document Title" /></div>
+            <div class="field"><label>Header Right</label><input type="text" id="hfHR" placeholder="e.g. {date}" /></div>
+            <div class="field"><label>Footer Left</label><input type="text" id="hfFL" placeholder="e.g. Confidential" /></div>
+            <div class="field"><label>Footer Center</label><input type="text" id="hfFC" value="${isBates ? "" : "Page {page} of {total}"}" /></div>
+            <div class="field"><label>Footer Right</label><input type="text" id="hfFR" value="${isBates ? "{bates}" : ""}" placeholder="e.g. {bates}" /></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label>Bates Prefix (optional)</label><input type="text" id="hfBPre" value="${isBates ? "DOC-" : ""}" placeholder="e.g. CASE-" /></div>
+            <div class="field"><label>Bates Start #</label><input type="number" id="hfBStart" value="1" min="1" /></div>
+            <div class="field"><label>Bates Digits</label><input type="number" id="hfBDig" value="6" min="3" max="10" /></div>
+            <div class="field"><label>Font Size (pt)</label><input type="number" id="hfSize" value="9.5" step="0.5" min="6" max="24" /></div>
+            <div class="field"><label>Color</label><input type="color" id="hfColor" value="#334155" /></div>
+          </div>`;
+        btn.textContent = isBates ? "🏷️ Apply Bates Numbers" : "🧾 Apply Header & Footer";
+        status.textContent = isBates ? "Example stamp: DOC-000001, DOC-000002..." : "Leave any slot blank to skip it.";
+      } else if (k === "grayscale") {
+        body.innerHTML = `<div class="field" style="max-width:280px;"><label>Print Quality (DPI)</label><select id="gsDpi"><option value="150">150 DPI (Balanced size)</option><option value="200">200 DPI (Crisp print)</option></select></div>`;
+        btn.textContent = "🌗 Convert to Grayscale"; status.textContent = "Converts all color pages to clean black & white.";
+      } else if (k === "n_up") {
+        body.innerHTML = `<div class="form-grid">
+          <div class="field"><label>Pages Per Sheet</label><select id="nuCount"><option value="2">2-Up (2 per sheet)</option><option value="4">4-Up (2×2 grid)</option><option value="6">6-Up (3×2 grid)</option></select></div>
+          <div class="field"><label>Output Paper Size</label><select id="nuSize"><option value="a4">A4</option><option value="letter">US Letter</option></select></div>
+          <div class="field"><label>Orientation</label><select id="nuOri"><option value="auto">Auto (Best fit)</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
+        </div><div class="chk-row"><label><input type="checkbox" id="nuBorder" checked /> Draw thin page borders</label></div>`;
+        btn.textContent = "⊞ Create N-Up PDF"; status.textContent = "Keeps crisp vector text when combining pages.";
+      } else if (k === "remove_annotations") {
+        body.innerHTML = `<div class="chk-row">
+          <label><input type="checkbox" id="raComm" checked /> Remove Comments & Highlights</label>
+          <label><input type="checkbox" id="raLink" /> Remove Hyperlinks</label>
+          <label><input type="checkbox" id="raForm" /> Remove Interactive Form Fields</label>
+        </div>`;
+        btn.textContent = "🧹 Clean PDF"; status.textContent = "Strips selected overlays without touching document text.";
+      } else if (k === "resize") {
+        body.innerHTML = `<div class="form-grid">
+          <div class="field"><label>Target Paper Size</label><select id="rzSize"><option value="a4">A4 (210 × 297 mm)</option><option value="letter">US Letter (8.5 × 11 in)</option><option value="legal">US Legal (8.5 × 14 in)</option><option value="a3">A3 (Large)</option><option value="a5">A5 (Compact)</option></select></div>
+          <div class="field"><label>Add Margin</label><select id="rzMargin"><option value="0">None (Fit tightly)</option><option value="18">Small (0.25 in)</option><option value="36">Standard (0.5 in)</option></select></div>
+        </div>`;
+        btn.textContent = "📏 Resize All Pages"; status.textContent = "Auto-matches portrait/landscape orientation per page.";
+      } else if (k === "repair") {
+        body.innerHTML = `<div class="hint-pill">Rebuilds PDF cross-reference tables, removes broken/unused objects, and recompresses streams cleanly.</div>`;
+        btn.textContent = "🛠️ Repair & Rebuild PDF"; status.textContent = `Ready to rebuild ${uploadedFiles[0].name}`;
+      }
+    }
+
+    function renderMultiFileUI() {
+      let html = `<div class="file-list">`;
+      uploadedFiles.forEach((f, idx) => {
+        html += `<div class="file-row"><div>${idx + 1}. ${f.name} <span class="meta">(${fmtBytes(f.size)})</span></div>
+          <div class="file-actions">
+            <button class="btn" style="padding:4px 8px;" onclick="moveFile(${idx},-1)" ${idx === 0 ? "disabled" : ""}>↑</button>
+            <button class="btn" style="padding:4px 8px;" onclick="moveFile(${idx},1)" ${idx === uploadedFiles.length - 1 ? "disabled" : ""}>↓</button>
+            <button class="btn" style="padding:4px 8px;color:#dc2626;" onclick="removeFile(${idx})">✕</button>
+          </div></div>`;
+      });
+      html += `</div>`;
+      if (toolMeta.kind === "jpg_to_pdf") {
+        html += `<div class="form-grid">
+          <div class="field"><label>Page Size</label><select id="j2pSize"><option value="a4">A4 (Auto Portrait/Landscape)</option><option value="letter">US Letter</option><option value="fit">Fit to Image</option></select></div>
+          <div class="field"><label>Margin</label><select id="j2pMargin"><option value="18">Small Margin</option><option value="0">No Margin</option><option value="36">Wide Margin</option></select></div>
+        </div>`;
+      }
+      document.getElementById("wsBody").innerHTML = html;
+      document.getElementById("wsTitle").textContent = `${uploadedFiles.length} file${uploadedFiles.length === 1 ? "" : "s"} queued`;
+    }
+    function moveFile(i, d) { const j = i + d; if (j < 0 || j >= uploadedFiles.length) return; [uploadedFiles[i], uploadedFiles[j]] = [uploadedFiles[j], uploadedFiles[i]]; renderMultiFileUI(); }
+    function removeFile(i) { uploadedFiles.splice(i, 1); if (!uploadedFiles.length) resetWorkspace(); else renderMultiFileUI(); }
+
+    function renderAltMixUI() {
+      const f1 = uploadedFiles[0], f2 = uploadedFiles[1];
+      document.getElementById("wsBody").innerHTML = `<div class="file-list">
+        <div class="file-row"><div><b>File 1 (Odd pages 1, 3, 5...):</b> ${f1 ? f1.name : "Not selected"}</div></div>
+        <div class="file-row"><div><b>File 2 (Even pages 2, 4, 6...):</b> ${f2 ? f2.name : "<span style='color:#d97706;'>Click 'Add File 2' above to select</span>"}</div>
+          ${f2 ? `<button class="btn" style="padding:4px 9px;" onclick="uploadedFiles.reverse();renderAltMixUI();">⇅ Swap 1 & 2</button>` : ""}</div>
+      </div><div class="chk-row"><label><input type="checkbox" id="amRev" /> Reverse File 2 pages (common when scanning the back of a stack)</label></div>`;
+      document.getElementById("wsStatus").textContent = f2 ? "Ready to interleave both PDFs!" : "Upload File 2 (even pages) to continue.";
+    }
+
+    function renderThumbGridUI(total) {
+      const k = toolMeta.kind;
+      let html = `<div class="thumb-toolbar">`;
+      if (k === "rotate" || k === "organize") html += `<button class="btn" onclick="rotateAll(90)">↻ Rotate All +90°</button><button class="btn" onclick="rotateAll(270)">↺ Rotate All -90°</button>`;
+      if (k === "extract") html += `<button class="btn" onclick="selectAllExtract(true)">Select All</button><button class="btn" onclick="selectAllExtract(false)">Clear</button>`;
+      html += `</div><div class="thumb-grid">`;
+      pageState.forEach((st, idx) => {
+        const pv = previewPages[st.page];
+        const cls = (k === "delete" && st.deleted) ? "marked-delete" : ((k === "extract" && st.selected) ? "marked-keep" : "");
+        const badge = (k === "delete" && st.deleted) ? `<span class="thumb-badge" style="background:#ef4444;">DELETE</span>` : ((k === "extract" && st.selected) ? `<span class="thumb-badge" style="background:#16a34a;">KEEP</span>` : "");
+        const btns = k === "organize"
+          ? `<div class="thumb-btns"><button onclick="event.stopPropagation();movePage(${idx},-1)">◀</button><button onclick="event.stopPropagation();rotPage(${idx},90)">↻</button><button onclick="event.stopPropagation();delPage(${idx})" style="color:#dc2626;">✕</button><button onclick="event.stopPropagation();movePage(${idx},1)">▶</button></div>`
+          : (k === "rotate" ? `<div class="thumb-btns"><button onclick="event.stopPropagation();rotPage(${idx},270)">↺ -90°</button><button onclick="event.stopPropagation();rotPage(${idx},90)">↻ +90°</button></div>` : "");
+        html += `<div class="thumb-card ${cls}" onclick="onThumbClick(${idx})">${badge}<div class="thumb-img-wrap"><img src="${pv.image}" style="transform:rotate(${st.rotate}deg);" /></div><div class="thumb-label">Page ${st.page + 1}${st.rotate ? ` (${st.rotate}°)` : ""}</div>${btns}</div>`;
+      });
+      document.getElementById("wsBody").innerHTML = html + `</div>`;
+      const s = document.getElementById("wsStatus");
+      if (k === "delete") s.textContent = `Marked for deletion: ${pageState.filter(p => p.deleted).length} of ${total}`;
+      else if (k === "extract") s.textContent = `Selected to extract: ${pageState.filter(p => p.selected).length} of ${total}`;
+      else if (k === "rotate") s.textContent = `Click any card to rotate (${total} pages).`;
+      else s.textContent = `Remaining pages: ${pageState.length}`;
+    }
+    function onThumbClick(i) { const k = toolMeta.kind; if (k === "delete") pageState[i].deleted = !pageState[i].deleted; else if (k === "extract") pageState[i].selected = !pageState[i].selected; else if (k === "rotate") pageState[i].rotate = (pageState[i].rotate + 90) % 360; else return; renderThumbGridUI(previewPages.length); }
+    function rotateAll(d) { pageState.forEach(p => p.rotate = (p.rotate + d) % 360); renderThumbGridUI(previewPages.length); }
+    function selectAllExtract(v) { pageState.forEach(p => p.selected = v); renderThumbGridUI(previewPages.length); }
+    function movePage(i, d) { const j = i + d; if (j < 0 || j >= pageState.length) return; [pageState[i], pageState[j]] = [pageState[j], pageState[i]]; renderThumbGridUI(previewPages.length); }
+    function rotPage(i, d) { pageState[i].rotate = (pageState[i].rotate + d) % 360; renderThumbGridUI(previewPages.length); }
+    function delPage(i) { if (pageState.length <= 1) return; pageState.splice(i, 1); renderThumbGridUI(previewPages.length); }
+
+    function pickSplit(m) {
+      splitMode = m; ["all","every","ranges"].forEach(x => document.getElementById("sp_" + x).classList.toggle("active", x === m));
+      document.getElementById("splitExtra").innerHTML = m === "every"
+        ? `<div class="field" style="max-width:240px;"><label>Pages per split file</label><input type="number" id="splitEveryN" value="2" min="1" /></div>`
+        : (m === "ranges" ? `<div class="field" style="max-width:340px;"><label>Page Ranges</label><input type="text" id="splitRanges" placeholder="e.g. 1-3, 4-6, 7" /></div>` : "");
+    }
+    function pickSplitHalf(d) { splitDir = d; ["vertical","horizontal"].forEach(x => document.getElementById("sh_" + x).classList.toggle("active", x === d)); }
+    function pickCompress(l) { compressLevel = l; ["low","medium","high"].forEach(x => document.getElementById("cp_" + x).classList.toggle("active", x === l)); }
+    function pickFlatten(m) { flattenMode = m; ["forms","raster"].forEach(x => document.getElementById("fl_" + x).classList.toggle("active", x === m)); }
+
+    function renderCropUI(p0, total) {
+      document.getElementById("wsBody").innerHTML = `<div class="chk-row">
+        <label><input type="radio" name="cropScope" value="all" checked /> All ${total} pages</label>
+        <label><input type="radio" name="cropScope" value="first" /> Page 1 only</label>
+        <button class="btn" style="padding:4px 10px;" onclick="cropFrac={left:0.06,top:0.06,right:0.94,bottom:0.94};syncCropBox();">Reset Box</button>
+      </div><div class="crop-stage-wrap"><div class="crop-stage" id="cropStage">
+        <img id="cropImg" src="${p0.image}" onload="syncCropBox()" />
+        <div class="crop-rect" id="cropRect"><div class="crop-handle nw" data-h="nw"></div><div class="crop-handle ne" data-h="ne"></div><div class="crop-handle sw" data-h="sw"></div><div class="crop-handle se" data-h="se"></div></div>
+      </div></div>`;
+      document.getElementById("wsStatus").textContent = "Drag the blue box or its 4 corners to select the area to keep.";
+      const box = document.getElementById("cropRect"), stage = document.getElementById("cropStage");
+      box.addEventListener("mousedown", ev => {
+        ev.preventDefault(); const handle = ev.target.dataset.h || "move", sr = stage.getBoundingClientRect(), sx = ev.clientX, sy = ev.clientY, st = { ...cropFrac };
+        const onM = mv => {
+          const dx = (mv.clientX - sx) / sr.width, dy = (mv.clientY - sy) / sr.height;
+          if (handle === "move") {
+            const w = st.right - st.left, h = st.bottom - st.top;
+            const nl = Math.max(0, Math.min(1 - w, st.left + dx)), nt = Math.max(0, Math.min(1 - h, st.top + dy));
+            cropFrac = { left: nl, top: nt, right: nl + w, bottom: nt + h };
+          } else {
+            if (handle.includes("w")) cropFrac.left = Math.max(0, Math.min(st.right - 0.08, st.left + dx));
+            if (handle.includes("e")) cropFrac.right = Math.min(1, Math.max(st.left + 0.08, st.right + dx));
+            if (handle.includes("n")) cropFrac.top = Math.max(0, Math.min(st.bottom - 0.08, st.top + dy));
+            if (handle.includes("s")) cropFrac.bottom = Math.min(1, Math.max(st.top + 0.08, st.bottom + dy));
+          }
+          syncCropBox();
+        };
+        const onU = () => { window.removeEventListener("mousemove", onM); window.removeEventListener("mouseup", onU); };
+        window.addEventListener("mousemove", onM); window.addEventListener("mouseup", onU);
+      });
+    }
+    function syncCropBox() {
+      const r = document.getElementById("cropRect"); if (!r) return;
+      r.style.left = (cropFrac.left * 100) + "%"; r.style.top = (cropFrac.top * 100) + "%";
+      r.style.width = ((cropFrac.right - cropFrac.left) * 100) + "%"; r.style.height = ((cropFrac.bottom - cropFrac.top) * 100) + "%";
+    }
+
+    async function copyExtractedText() {
+      const txt = document.getElementById("extractedTextArea").value;
+      try { await navigator.clipboard.writeText(txt); document.getElementById("wsStatus").textContent = "✅ Copied extracted text to clipboard!"; }
+      catch { document.getElementById("extractedTextArea").select(); document.execCommand("copy"); }
+    }
+
+    async function runToolAction() {
+      const k = toolMeta.kind, btn = document.getElementById("runActionBtn"), origLabel = btn.textContent;
+      btn.disabled = true; btn.textContent = "⏳ Processing...";
+      try {
+        const fd = new FormData(); let url = "";
+        if (k === "merge") {
+          if (uploadedFiles.length < 2) throw new Error("Add at least 2 PDF files.");
+          uploadedFiles.forEach(f => fd.append("files", f)); url = "/api/tools/merge";
+        } else if (k === "alternate_mix") {
+          if (uploadedFiles.length < 2) throw new Error("Please add File 2 (Even pages) first.");
+          fd.append("file1", uploadedFiles[0]); fd.append("file2", uploadedFiles[1]);
+          fd.append("reverse_second", document.getElementById("amRev").checked ? "true" : "false"); url = "/api/tools/alternate-mix";
+        } else if (k === "jpg_to_pdf") {
+          uploadedFiles.forEach(f => fd.append("files", f));
+          fd.append("page_size", document.getElementById("j2pSize").value); fd.append("margin", document.getElementById("j2pMargin").value); url = "/api/tools/jpg-to-pdf";
+        } else if (["delete", "extract", "organize", "rotate"].includes(k)) {
+          const ops = (k === "delete" ? pageState.filter(p => !p.deleted) : (k === "extract" ? pageState.filter(p => p.selected) : pageState)).map(p => ({ page: p.page, rotate: p.rotate }));
+          if (!ops.length) throw new Error(k === "extract" ? "Select at least 1 page." : "At least 1 page must remain.");
+          fd.append("file", uploadedFiles[0]); fd.append("ops_json", JSON.stringify(ops)); fd.append("suffix", k); url = "/api/tools/transform";
+        } else if (k === "split") {
+          fd.append("file", uploadedFiles[0]); fd.append("mode", splitMode);
+          if (splitMode === "every") fd.append("every_n", document.getElementById("splitEveryN").value);
+          if (splitMode === "ranges") fd.append("ranges", document.getElementById("splitRanges").value);
+          url = "/api/tools/split";
+        } else if (k === "split_half") {
+          fd.append("file", uploadedFiles[0]); fd.append("direction", splitDir);
+          fd.append("right_to_left", document.getElementById("shRtl").checked ? "true" : "false"); url = "/api/tools/split-half";
+        } else if (k === "split_size") {
+          fd.append("file", uploadedFiles[0]); fd.append("max_mb", document.getElementById("splitMaxMb").value); url = "/api/tools/split-size";
+        } else if (k === "compress") {
+          fd.append("file", uploadedFiles[0]); fd.append("level", compressLevel); url = "/api/tools/compress";
+        } else if (k === "crop") {
+          fd.append("file", uploadedFiles[0]); fd.append("left", cropFrac.left); fd.append("top", cropFrac.top);
+          fd.append("right", cropFrac.right); fd.append("bottom", cropFrac.bottom);
+          fd.append("scope", document.querySelector('input[name="cropScope"]:checked').value); url = "/api/tools/crop";
+        } else if (k === "protect") {
+          const pw = document.getElementById("protPw").value; if (!pw) throw new Error("Enter a password first.");
+          fd.append("file", uploadedFiles[0]); fd.append("password", pw);
+          fd.append("allow_print", document.getElementById("protPrint").checked ? "true" : "false");
+          fd.append("allow_copy", document.getElementById("protCopy").checked ? "true" : "false"); url = "/api/tools/protect";
+        } else if (k === "unlock") {
+          fd.append("file", uploadedFiles[0]); fd.append("password", document.getElementById("unlockPw").value); url = "/api/tools/unlock";
+        } else if (k === "watermark") {
+          fd.append("file", uploadedFiles[0]); fd.append("text", document.getElementById("wmText").value);
+          fd.append("layout", document.getElementById("wmLayout").value); fd.append("angle", document.getElementById("wmAngle").value);
+          fd.append("font_size", document.getElementById("wmSize").value); fd.append("opacity", document.getElementById("wmOp").value);
+          fd.append("color", document.getElementById("wmColor").value); url = "/api/tools/watermark";
+        } else if (k === "flatten") {
+          fd.append("file", uploadedFiles[0]); fd.append("mode", flattenMode); url = "/api/tools/flatten";
+        } else if (k === "pdf_to_jpg") {
+          fd.append("file", uploadedFiles[0]); fd.append("fmt", document.getElementById("p2jFmt").value); fd.append("dpi", document.getElementById("p2jDpi").value); url = "/api/tools/pdf-to-jpg";
+        } else if (k === "pdf_to_text") {
+          fd.append("file", uploadedFiles[0]); fd.append("include_headers", document.getElementById("p2tHdr").checked ? "true" : "false"); url = "/api/tools/pdf-to-text";
+        } else if (k === "pdf_to_excel") {
+          fd.append("file", uploadedFiles[0]); fd.append("fmt", document.getElementById("p2xFmt").value); url = "/api/tools/pdf-to-excel";
+        } else if (k === "pdf_to_word") {
+          fd.append("file", uploadedFiles[0]); url = "/api/tools/pdf-to-word";
+        } else if (k === "page_numbers") {
+          fd.append("file", uploadedFiles[0]); fd.append("position", document.getElementById("pnPos").value);
+          fd.append("fmt", document.getElementById("pnFmt").value); fd.append("start_num", document.getElementById("pnStart").value);
+          fd.append("font_size", document.getElementById("pnSize").value); fd.append("color", document.getElementById("pnColor").value); url = "/api/tools/page-numbers";
+        } else if (k === "header_footer" || k === "bates") {
+          fd.append("file", uploadedFiles[0]);
+          fd.append("header_left", document.getElementById("hfHL").value); fd.append("header_center", document.getElementById("hfHC").value); fd.append("header_right", document.getElementById("hfHR").value);
+          fd.append("footer_left", document.getElementById("hfFL").value); fd.append("footer_center", document.getElementById("hfFC").value); fd.append("footer_right", document.getElementById("hfFR").value);
+          fd.append("bates_prefix", document.getElementById("hfBPre").value); fd.append("bates_start", document.getElementById("hfBStart").value); fd.append("bates_digits", document.getElementById("hfBDig").value);
+          fd.append("font_size", document.getElementById("hfSize").value); fd.append("color", document.getElementById("hfColor").value); url = "/api/tools/header-footer";
+        } else if (k === "grayscale") {
+          fd.append("file", uploadedFiles[0]); fd.append("dpi", document.getElementById("gsDpi").value); url = "/api/tools/grayscale";
+        } else if (k === "n_up") {
+          fd.append("file", uploadedFiles[0]); fd.append("per_sheet", document.getElementById("nuCount").value);
+          fd.append("page_size", document.getElementById("nuSize").value); fd.append("orientation", document.getElementById("nuOri").value);
+          fd.append("draw_border", document.getElementById("nuBorder").checked ? "true" : "false"); url = "/api/tools/n-up";
+        } else if (k === "remove_annotations") {
+          fd.append("file", uploadedFiles[0]);
+          fd.append("remove_comments", document.getElementById("raComm").checked ? "true" : "false");
+          fd.append("remove_links", document.getElementById("raLink").checked ? "true" : "false");
+          fd.append("remove_forms", document.getElementById("raForm").checked ? "true" : "false"); url = "/api/tools/remove-annotations";
+        } else if (k === "resize") {
+          fd.append("file", uploadedFiles[0]); fd.append("target_size", document.getElementById("rzSize").value); fd.append("margin", document.getElementById("rzMargin").value); url = "/api/tools/resize";
+        } else if (k === "repair") {
+          fd.append("file", uploadedFiles[0]); url = "/api/tools/repair";
+        }
+
+        const res = await fetch(url, { method: "POST", body: fd });
+        if (!res.ok) { const err = await res.json().catch(() => ({})); throw new Error(err.detail || "Processing failed."); }
+
+        const blob = await res.blob();
+        const cd = res.headers.get("Content-Disposition") || "";
+        const m = cd.match(/filename="([^"]+)"/);
+        const dlName = m ? m[1] : `output_${CURRENT_SLUG}.pdf`;
+
+        if (k === "pdf_to_text") {
+          const txt = await blob.text();
+          document.getElementById("extractedTextArea").value = txt;
+          document.getElementById("textPreviewBox").style.display = "block";
+        }
+
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = dlName; a.click();
+        URL.revokeObjectURL(a.href);
+
+        let msg = `✅ Downloaded ${dlName} (${fmtBytes(blob.size)})`;
+        if (k === "compress") {
+          const oSz = parseInt(res.headers.get("X-Orig-Size") || "0", 10), nSz = parseInt(res.headers.get("X-New-Size") || String(blob.size), 10);
+          if (oSz > 0) msg = `✅ Compressed ${fmtBytes(oSz)} → ${fmtBytes(nSz)} (${Math.max(0, Math.round((1 - nSz / oSz) * 100))}% smaller) — Downloaded ${dlName}`;
+        }
+        document.getElementById("resultMsg").textContent = msg;
+        document.getElementById("resultBanner").classList.add("open");
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = origLabel;
+      }
+    }
+
+    initPage();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnapPDF AI v2 — Flatten Scans, 360° Rotate, Resize & Edit PDFs/Pictures</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,700;1,400;1,700&family=Caladea:ital,wght@0,400;0,700;1,400;1,700&family=Carlito:ital,wght@0,400;0,700;1,400;1,700&family=Caveat:wght@600&family=Cousine:ital,wght@0,400;0,700;1,400;1,700&family=Dancing+Script:wght@600&family=Gelasio:ital,wght@0,400;0,700;1,400;1,700&family=Great+Vibes&family=Open+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Pacifico&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: #e8edf3; color: #1f2937; min-height: 100vh; display: flex; flex-direction: column; }
+
+    .topbar { position: sticky; top: 0; z-index: 200; background: #fff; border-bottom: 1px solid #d1d5db; padding: 8px 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .brand { font-weight: 800; font-size: 16.5px; color: #111827; margin-right: 4px; letter-spacing: -0.3px; }
+    .brand span { color: #2563eb; }
+    .btn { padding: 6px 9px; border-radius: 6px; border: 1px solid #d1d5db; background: #fff; color: #1f2937; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.12s; display: inline-flex; align-items: center; gap: 4px; user-select: none; white-space: nowrap; }
+    .btn:hover { background: #f3f4f6; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.active { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+    .btn.snap-on { background: #fdf2f8; border-color: #db2777; color: #be185d; }
+    .btn.autofit-on { background: #ecfdf5; border-color: #059669; color: #047857; }
+    .btn-ocr { background: #f59e0b; border-color: #d97706; color: #fff; }
+    .btn-ocr:hover { background: #d97706; }
+    .btn-primary { background: #16a34a; border-color: #15803d; color: #fff; margin-left: auto; padding: 6px 13px; }
+    .btn-primary:hover { background: #15803d; }
+    .toolbar-divider { width: 1px; height: 22px; background: #e5e7eb; margin: 0 2px; }
+
+    .style-controls { display: flex; align-items: center; gap: 5px; }
+    .style-controls select, .style-controls input[type="number"] { padding: 4px 6px; border: 1px solid #d1d5db; border-radius: 5px; font-size: 12px; background: #fff; }
+    #fontSelect { max-width: 165px; }
+    .style-controls input[type="color"] { width: 26px; height: 26px; border: 1px solid #d1d5db; border-radius: 5px; cursor: pointer; padding: 2px; background: #fff; }
+    .zoom-group { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: #374151; }
+    .zoom-group .btn { padding: 4px 7px; }
+
+    .find-bar { position: sticky; top: 49px; z-index: 190; display: none; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; background: #f8fafc; border-bottom: 1px solid #cbd5e1; padding: 8px 16px; box-shadow: 0 3px 10px rgba(0,0,0,0.06); }
+    .find-bar.open { display: flex; }
+    .find-bar input[type="text"] { padding: 5px 9px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 12.5px; width: 175px; background: #fff; }
+    .find-count { font-size: 12px; font-weight: 600; color: #475569; min-width: 68px; text-align: center; }
+    .find-chk { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #334155; cursor: pointer; user-select: none; }
+
+    .place-banner { position: sticky; top: 49px; z-index: 185; display: none; align-items: center; justify-content: center; gap: 12px; background: #dbeafe; color: #1e40af; border-bottom: 1px solid #93c5fd; padding: 7px 16px; font-size: 12.5px; font-weight: 600; }
+    .place-banner.open { display: flex; }
+
+    .upload-screen { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px; }
+    .dropzone { background: #fff; border: 2px dashed #93c5fd; border-radius: 16px; padding: 56px 68px; text-align: center; max-width: 650px; width: 100%; box-shadow: 0 10px 28px rgba(0,0,0,0.05); cursor: pointer; transition: 0.2s; }
+    .dropzone:hover { border-color: #2563eb; background: #f8fafc; transform: translateY(-1px); }
+    .dropzone h2 { font-size: 22px; margin-bottom: 10px; }
+    .dropzone p { color: #6b7280; font-size: 13.5px; margin-bottom: 22px; line-height: 1.6; }
+
+    .workspace { display: none; flex-direction: column; align-items: center; padding: 28px 20px 88px; gap: 28px; }
+    .page-wrapper { position: relative; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,0.12); border-radius: 3px; overflow: visible; }
+    .page-container { position: relative; overflow: visible; user-select: none; }
+    .page-container.cursor-crosshair { cursor: crosshair !important; }
+    .page-container img.page-bg { display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+
+    .page-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 12px; font-size: 12px; border-bottom: 1px solid #e5e7eb; background: #f9fafb; color: #4b5563; flex-wrap: wrap; border-radius: 3px 3px 0 0; user-select: none; }
+    .page-header.scanned-alert { background: #fef3c7; border-bottom-color: #fcd34d; color: #92400e; }
+    .page-header.ocr-done { background: #ecfdf5; border-bottom-color: #a7f3d0; color: #065f46; }
+    .page-header-left { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .page-header-right { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+    .ocr-opt-label { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; cursor: pointer; font-weight: 600; }
+
+    .overlay-layer { position: absolute; inset: 0; pointer-events: none; }
+    .overlay-layer > * { pointer-events: auto; }
+    .guide-layer { position: absolute; inset: 0; pointer-events: none; z-index: 90; overflow: hidden; }
+
+    .text-span { position: absolute; cursor: text; border-radius: 2px; transition: background 0.08s; user-select: none; z-index: 15; transform-origin: center center; }
+    .text-span:hover { background: rgba(37,99,235,0.11); outline: 1px dashed rgba(37,99,235,0.65); }
+    .text-span.search-hit, .drag-item.search-hit { background: rgba(250,204,21,0.42) !important; outline: 1.5px solid #ca8a04 !important; }
+    .text-span.search-hit-active, .drag-item.search-hit-active { background: rgba(249,115,22,0.45) !important; outline: 2px solid #ea580c !important; z-index: 65; }
+
+    .selectable-span { position: absolute; color: transparent; user-select: text; -webkit-user-select: text; cursor: text; white-space: pre; line-height: 1; transform-origin: center center; z-index: 35; }
+    .selectable-span::selection { background: rgba(37,99,235,0.32); color: transparent; }
+
+    .orig-mask { position: absolute; pointer-events: none; z-index: 20; transform-origin: center center; }
+    .orig-ghost { position: absolute; pointer-events: none; z-index: 25; border: 1px dashed #16a34a; background: rgba(22,163,74,0.06); border-radius: 2px; }
+
+    .whiteout-item { position: absolute; z-index: 30; cursor: grab; user-select: none; transform-origin: center center; }
+    .whiteout-item.show-outline { outline: 1px dashed #94a3b8; }
+    .whiteout-item:hover { outline: 1.5px solid #2563eb; }
+    .whiteout-item.selected { outline: 2px solid #2563eb; z-index: 55; }
+    .whiteout-item.dragging { cursor: grabbing; outline: 2px solid #db2777; z-index: 80; }
+    .whiteout-preview { position: absolute; z-index: 85; pointer-events: none; background: rgba(255,255,255,0.85); border: 2px dashed #2563eb; }
+
+    .drag-item { position: absolute; z-index: 40; cursor: grab; user-select: none; white-space: nowrap; line-height: 1; padding: 0; margin: 0; border-radius: 1px; transform-origin: center center; }
+    .drag-item.show-outline { outline: 1px dashed rgba(22,163,74,0.65); outline-offset: 2px; }
+    .drag-item.autofit-overflow { outline: 2px dashed #f59e0b !important; outline-offset: 2px; background: rgba(254,243,199,0.45); }
+    .drag-item:hover { outline: 1.5px solid rgba(37,99,235,0.75); outline-offset: 2px; z-index: 50; }
+    .drag-item.selected { outline: 1.5px solid #2563eb; outline-offset: 2px; z-index: 60; }
+    .drag-item.dragging { cursor: grabbing; outline: 1.5px solid #db2777; outline-offset: 2px; box-shadow: 0 4px 12px rgba(219,39,119,0.18); z-index: 80; }
+    .drag-item.cleared-box { min-width: 24px; min-height: 12px; font-size: 9px !important; color: #9ca3af !important; display: flex; align-items: center; justify-content: center; font-family: 'Segoe UI', sans-serif !important; }
+
+    .img-item { position: absolute; z-index: 45; cursor: grab; user-select: none; transform-origin: center center; }
+    .img-item img { display: block; width: 100%; height: 100%; pointer-events: none; user-select: none; }
+    .img-item.show-outline { outline: 1px dashed rgba(37,99,235,0.45); }
+    .img-item:hover { outline: 1.5px solid #2563eb; z-index: 55; }
+    .img-item.selected { outline: 2px solid #2563eb; z-index: 65; }
+    .img-item.dragging { cursor: grabbing; outline: 2px solid #db2777; z-index: 85; }
+
+    .resize-handle { position: absolute; width: 11px; height: 11px; background: #fff; border: 2px solid #2563eb; border-radius: 50%; z-index: 105; box-shadow: 0 1px 3px rgba(0,0,0,0.28); }
+    .resize-handle.nw { left: -6px; top: -6px; cursor: nwse-resize; }
+    .resize-handle.ne { right: -6px; top: -6px; cursor: nesw-resize; }
+    .resize-handle.sw { left: -6px; bottom: -6px; cursor: nesw-resize; }
+    .resize-handle.se { right: -6px; bottom: -6px; cursor: nwse-resize; }
+
+    .rotate-stem { position: absolute; left: 50%; top: -22px; width: 1.5px; height: 19px; background: #2563eb; transform: translateX(-50%); pointer-events: none; z-index: 104; }
+    .rotate-handle { position: absolute; left: 50%; top: -38px; transform: translateX(-50%); width: 22px; height: 22px; border-radius: 50%; background: #2563eb; color: #fff; border: 2px solid #fff; font-size: 12px; font-weight: 800; line-height: 18px; text-align: center; cursor: grab; z-index: 106; box-shadow: 0 2px 6px rgba(37,99,235,0.45); user-select: none; }
+    .rotate-handle:hover { background: #1d4ed8; transform: translateX(-50%) scale(1.1); }
+    .rotate-handle:active { cursor: grabbing; background: #db2777; }
+
+    .mini-bar { position: absolute; z-index: 130; display: flex; align-items: center; gap: 3px; background: #111827; color: #fff; padding: 3px 6px; border-radius: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.26); white-space: nowrap; font-size: 11px; font-weight: 600; user-select: none; transform: translateX(-50%); }
+    .mini-btn { background: transparent; border: none; color: #f3f4f6; padding: 2px 6px; border-radius: 3px; cursor: pointer; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 3px; }
+    .mini-btn:hover { background: #374151; }
+    .mini-btn.rot-pill { color: #93c5fd; }
+    .mini-btn.af-on { color: #6ee7b7; }
+    .mini-btn.af-warn { color: #fcd34d; }
+    .mini-btn.danger:hover { background: #dc2626; }
+    .swatch-dot { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid #9ca3af; cursor: pointer; display: inline-block; }
+
+    .inline-editor { position: absolute; z-index: 140; background: #fff; border: 2px solid #2563eb; border-radius: 3px; outline: none; padding: 0 4px; margin: 0; box-shadow: 0 4px 14px rgba(37,99,235,0.25); line-height: 1; }
+
+    .guide-line { position: absolute; pointer-events: none; z-index: 90; }
+    .guide-line.x { width: 1px; top: 0; bottom: 0; background: #e11d48; }
+    .guide-line.y { height: 1px; left: 0; right: 0; background: #e11d48; }
+    .guide-line.x.orig { width: 0; background: none; border-left: 1px dashed #16a34a; }
+    .guide-line.y.orig { height: 0; background: none; border-top: 1px dashed #16a34a; }
+    .guide-line.x.page-center { width: 0; background: none; border-left: 1px dashed #2563eb; }
+    .guide-line.y.page-center { height: 0; background: none; border-top: 1px dashed #2563eb; }
+    .snap-badge { position: absolute; z-index: 95; pointer-events: none; background: #be185d; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
+    .snap-badge.orig { background: #15803d; }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 300; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: #fff; border-radius: 12px; width: 100%; max-width: 540px; box-shadow: 0 20px 50px rgba(0,0,0,0.28); overflow: hidden; }
+    .modal-header { padding: 14px 18px; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between; }
+    .modal-header h3 { font-size: 16px; color: #111827; }
+    .modal-close { background: none; border: none; font-size: 20px; color: #6b7280; cursor: pointer; padding: 0 4px; }
+    .modal-tabs { display: flex; border-bottom: 1px solid #e5e7eb; background: #f9fafb; }
+    .modal-tab { flex: 1; padding: 10px; border: none; background: transparent; font-size: 13px; font-weight: 600; color: #6b7280; cursor: pointer; border-bottom: 2px solid transparent; }
+    .modal-tab.active { color: #2563eb; border-bottom-color: #2563eb; background: #fff; }
+    .modal-body { padding: 16px 18px; }
+    .modal-footer { padding: 12px 18px; border-top: 1px solid #e5e7eb; background: #f9fafb; display: flex; justify-content: flex-end; gap: 8px; }
+
+    .font-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .font-chip { padding: 4px 10px; border: 1px solid #d1d5db; border-radius: 16px; background: #f9fafb; font-size: 12px; cursor: pointer; font-weight: 500; }
+    .font-chip:hover { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+    .font-msg { margin-top: 10px; font-size: 12.5px; min-height: 18px; }
+
+    .sig-pad-wrap { border: 1.5px dashed #cbd5e1; border-radius: 8px; background: #fff; position: relative; overflow: hidden; }
+    .sig-pad-wrap canvas { display: block; width: 100%; height: 170px; cursor: crosshair; touch-action: none; }
+    .sig-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; flex-wrap: wrap; font-size: 12px; color: #374151; }
+    .ink-dots { display: flex; align-items: center; gap: 6px; }
+    .ink-dot { width: 20px; height: 20px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: 0.1s; }
+    .ink-dot.active { border-color: #2563eb; transform: scale(1.12); }
+
+    .typed-sig-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .typed-sig-card { border: 1.5px solid #e5e7eb; border-radius: 8px; padding: 12px 10px; text-align: center; cursor: pointer; font-size: 26px; background: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .typed-sig-card.active { border-color: #2563eb; background: #eff6ff; }
+    .saved-sigs { margin-top: 14px; border-top: 1px solid #e5e7eb; padding-top: 10px; }
+    .saved-sigs-title { font-size: 11.5px; font-weight: 700; color: #6b7280; margin-bottom: 6px; text-transform: uppercase; }
+    .saved-sigs-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .saved-sig-chip { border: 1px solid #d1d5db; border-radius: 6px; padding: 5px 8px; background: #f9fafb; cursor: pointer; display: flex; align-items: center; flex-shrink: 0; }
+    .saved-sig-chip img { height: 28px; max-width: 90px; object-fit: contain; }
+
+    .stamp-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .stamp-preset-btn { padding: 4px 10px; border-radius: 5px; font-size: 11.5px; font-weight: 700; border: 1.5px solid currentColor; background: #fff; cursor: pointer; }
+    .stamp-preview-box { border: 1px dashed #cbd5e1; border-radius: 8px; height: 130px; display: flex; align-items: center; justify-content: center; background: repeating-conic-gradient(#f3f4f6 0% 25%, #fff 0% 50%) 50% / 16px 16px; margin-bottom: 12px; }
+    .stamp-preview-box img { max-height: 110px; max-width: 90%; object-fit: contain; }
+    .form-row { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; font-size: 12.5px; }
+    .form-row input[type="text"] { flex: 1; min-width: 160px; padding: 6px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px; }
+    .form-row select { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12.5px; }
+
+    .status-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 200; background: #111827; color: #e5e7eb; padding: 6px 16px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .status-right { display: flex; align-items: center; gap: 12px; color: #d1d5db; flex-wrap: wrap; }
+    .kbd { background: #374151; color: #f9fafb; padding: 1px 5px; border-radius: 3px; font-size: 10.5px; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">Snap<span>PDF</span> v2</div>
+    <input type="file" id="fileInput" accept="application/pdf,image/png,image/jpeg,image/webp,image/bmp,image/tiff" hidden />
+    <input type="file" id="imgUploadInput" accept="image/png,image/jpeg,image/webp,image/bmp" hidden />
+    <button class="btn" onclick="document.getElementById('fileInput').click()">📂 Upload PDF / Pic</button>
+    <div class="toolbar-divider"></div>
+    <button class="btn active" id="modeEditBtn" onclick="setMode('edit')" title="Edit, move, resize & rotate 360°">✏️ Edit</button>
+    <button class="btn" id="modeSelectBtn" onclick="setMode('select')" title="Highlight & copy text">👆 Select</button>
+    <button class="btn" id="modeAddBtn" onclick="setMode('add')" title="Click anywhere to type new text">➕ Text</button>
+    <button class="btn" id="findToggleBtn" onclick="toggleFindBar()" title="Find & Replace (Ctrl+F)">🔎 Find</button>
+    <div class="toolbar-divider"></div>
+    <button class="btn" id="modeWhiteoutBtn" onclick="setMode('whiteout')" title="Drag to cover any area cleanly">⬜ Whiteout</button>
+    <button class="btn" onclick="openSignModal()" title="Draw, type, or upload signature">✍️ Sign</button>
+    <button class="btn" onclick="triggerImageUpload()" title="Insert logo or picture">🖼️ Image</button>
+    <button class="btn" onclick="openStampModal()" title="Insert custom stamp">🏷️ Stamp</button>
+    <div class="toolbar-divider"></div>
+    <div class="style-controls">
+      <select id="fontSelect" title="Cloud-Ready Font Library" onchange="onStyleControlChange()"></select>
+      <button class="btn" onclick="openAddFontModal()" title="Load any Google Font" style="padding:5px 7px;">+ Font</button>
+      <input type="number" id="sizeInput" value="11" min="5" max="160" step="0.5" style="width:52px" title="Font Size (pt)" onchange="onStyleControlChange()" />
+      <input type="color" id="colorInput" value="#000000" title="Text Color" oninput="onStyleControlChange()" />
+      <button class="btn" id="boldBtn" onclick="toggleStyle('bold')" style="padding:4px 7px;"><b>B</b></button>
+      <button class="btn" id="italicBtn" onclick="toggleStyle('italic')" style="padding:4px 7px;"><i>I</i></button>
+    </div>
+    <div class="toolbar-divider"></div>
+    <button class="btn autofit-on" id="autoFitBtn" onclick="toggleGlobalAutoFit()" title="Auto-shrink longer replacement text">📐 Auto-Fit</button>
+    <button class="btn" onclick="undoLast()" title="Undo (Ctrl+Z)">↩️</button>
+    <button class="btn snap-on" id="snapBtn" onclick="toggleSnap()" title="Magnetic Snap Lines & Angles">🧲</button>
+    <button class="btn active" id="outlineBtn" onclick="toggleOutlines()" title="Toggle Edit Outlines">👁</button>
+    <div class="zoom-group">
+      <button class="btn" onclick="changeZoom(-0.25)">−</button>
+      <span id="zoomLabel">100%</span>
+      <button class="btn" onclick="changeZoom(0.25)">+</button>
+    </div>
+    <button class="btn btn-primary" id="applyBtn" onclick="applyAndDownload()" disabled>✅ Apply & Download</button>
+  </div>
+
+  <div class="find-bar" id="findBar">
+    <input type="text" id="findInput" placeholder="Find text..." oninput="runFindSearch()" />
+    <input type="text" id="replaceInput" placeholder="Replace with..." />
+    <label class="find-chk"><input type="checkbox" id="findCaseChk" onchange="runFindSearch()" /> Match case</label>
+    <span class="find-count" id="findCount">0 / 0</span>
+    <button class="btn" onclick="stepFind(-1)">◀</button>
+    <button class="btn" onclick="stepFind(1)">▶</button>
+    <button class="btn" onclick="replaceCurrentMatch()" style="background:#eff6ff; border-color:#2563eb; color:#1d4ed8;">Replace</button>
+    <button class="btn" onclick="replaceAllMatches()" style="background:#2563eb; border-color:#2563eb; color:#fff;">Replace All</button>
+    <button class="btn" onclick="toggleFindBar(false)">✕</button>
+  </div>
+
+  <div class="place-banner" id="placeBanner">
+    <span id="placeBannerText">Click anywhere on any page to place your item</span>
+    <button class="btn" onclick="cancelPlacement()">Cancel (Esc)</button>
+  </div>
+
+  <div class="upload-screen" id="uploadScreen">
+    <div class="dropzone" onclick="document.getElementById('fileInput').click()">
+      <h2>Upload Any PDF or Picture</h2>
+      <p>
+        <b>Curved Scans & Photos:</b> Flatten curved pages (<b>Auto-Flatten</b>), clean shadows, and unlock text with local AI OCR.<br/>
+        <b>360° Rotate & Drag-to-Resize:</b> Drag any text, picture, signature, stamp, or whiteout — resize from any corner and rotate 360° using <b>↻</b>.
+      </p>
+      <button class="btn" style="background:#2563eb; color:#fff; border-color:#2563eb; padding:10px 22px; font-size:14px;">Choose PDF or Picture File</button>
+    </div>
+  </div>
+
+  <div class="workspace" id="workspace"></div>
+
+  <!-- ADD GOOGLE FONT MODAL -->
+  <div class="modal-backdrop" id="addFontModal">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header"><h3>🔤 Add Any Google Font</h3><button class="modal-close" onclick="closeAddFontModal()">×</button></div>
+      <div class="modal-body">
+        <p style="font-size:12.5px; color:#4b5563; margin-bottom:10px; line-height:1.5;">Type any Google Fonts family name to cache its real <code>.ttf</code> for preview and PDF export.</p>
+        <div class="form-row"><input type="text" id="customGfontInput" placeholder="e.g. Lexend, Outfit, Mukta" onkeydown="if(event.key==='Enter') loadCustomGoogleFont()" /></div>
+        <div class="font-chips">
+          <span class="font-chip" onclick="pickGfontChip('Outfit')">Outfit</span>
+          <span class="font-chip" onclick="pickGfontChip('Lexend')">Lexend</span>
+          <span class="font-chip" onclick="pickGfontChip('Plus Jakarta Sans')">Plus Jakarta Sans</span>
+          <span class="font-chip" onclick="pickGfontChip('Space Grotesk')">Space Grotesk</span>
+          <span class="font-chip" onclick="pickGfontChip('Anton')">Anton</span>
+        </div>
+        <div class="font-msg" id="addFontMsg"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeAddFontModal()">Close</button>
+        <button class="btn" id="loadGfontBtn" style="background:#2563eb; border-color:#2563eb; color:#fff;" onclick="loadCustomGoogleFont()">Download & Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SIGN MODAL -->
+  <div class="modal-backdrop" id="signModal">
+    <div class="modal">
+      <div class="modal-header"><h3>✍️ Create Signature</h3><button class="modal-close" onclick="closeSignModal()">×</button></div>
+      <div class="modal-tabs">
+        <button class="modal-tab active" id="sigTabDraw" onclick="switchSigTab('draw')">Draw</button>
+        <button class="modal-tab" id="sigTabType" onclick="switchSigTab('type')">Type</button>
+        <button class="modal-tab" id="sigTabUpload" onclick="switchSigTab('upload')">Upload Image</button>
+      </div>
+      <div class="modal-body">
+        <div id="sigPanelDraw">
+          <div class="sig-pad-wrap"><canvas id="sigDrawCanvas" width="500" height="170"></canvas></div>
+          <div class="sig-controls">
+            <div class="ink-dots">
+              <span>Ink:</span>
+              <span class="ink-dot active" style="background:#111827" onclick="setSigInk('#111827', this)"></span>
+              <span class="ink-dot" style="background:#1e3a8a" onclick="setSigInk('#1e3a8a', this)"></span>
+              <span class="ink-dot" style="background:#374151" onclick="setSigInk('#374151', this)"></span>
+            </div>
+            <label>Thickness: <input type="range" id="sigWidthRange" min="1.5" max="5" step="0.5" value="2.5" style="width:80px" /></label>
+            <button class="btn" onclick="clearSigCanvas()">Clear</button>
+          </div>
+        </div>
+        <div id="sigPanelType" style="display:none;">
+          <div class="form-row">
+            <input type="text" id="sigTypeInput" placeholder="Type your full name..." value="Sayandeep" oninput="updateTypedSigCards()" />
+            <input type="color" id="sigTypeColor" value="#1e3a8a" oninput="updateTypedSigCards()" style="width:32px;height:32px;border:1px solid #cbd5e1;border-radius:6px;" />
+          </div>
+          <div class="typed-sig-list" id="typedSigList"></div>
+        </div>
+        <div id="sigPanelUpload" style="display:none;">
+          <input type="file" id="sigUploadInput" accept="image/png,image/jpeg,image/webp" hidden />
+          <div class="form-row">
+            <button class="btn" onclick="document.getElementById('sigUploadInput').click()">📂 Choose Signature Photo / PNG</button>
+            <label class="find-chk"><input type="checkbox" id="sigRemoveBgChk" checked onchange="processUploadedSig()" /> Remove White BG</label>
+          </div>
+          <div class="form-row" style="font-size:12px; color:#4b5563;">
+            <span>Cleanup:</span><input type="range" id="sigBgThresh" min="140" max="245" value="205" oninput="processUploadedSig()" style="flex:1;" />
+          </div>
+          <div class="stamp-preview-box">
+            <img id="sigUploadPreview" alt="Signature preview" style="display:none;" />
+            <span id="sigUploadPlaceholder" style="color:#6b7280; font-size:12.5px;">Upload a photo of your signature on white paper</span>
+          </div>
+        </div>
+        <div class="saved-sigs" id="savedSigsWrap" style="display:none;">
+          <div class="saved-sigs-title">Saved Signatures (Click to place)</div>
+          <div class="saved-sigs-row" id="savedSigsRow"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeSignModal()">Cancel</button>
+        <button class="btn" style="background:#2563eb; border-color:#2563eb; color:#fff;" onclick="confirmSignature()">Use Signature</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAMP MODAL -->
+  <div class="modal-backdrop" id="stampModal">
+    <div class="modal">
+      <div class="modal-header"><h3>🏷️ Create Stamp</h3><button class="modal-close" onclick="closeStampModal()">×</button></div>
+      <div class="modal-body">
+        <div class="stamp-presets">
+          <button class="stamp-preset-btn" style="color:#15803d" onclick="applyStampPreset('APPROVED', '#15803d')">APPROVED</button>
+          <button class="stamp-preset-btn" style="color:#15803d" onclick="applyStampPreset('PAID', '#15803d')">PAID</button>
+          <button class="stamp-preset-btn" style="color:#dc2626" onclick="applyStampPreset('CONFIDENTIAL', '#dc2626')">CONFIDENTIAL</button>
+          <button class="stamp-preset-btn" style="color:#2563eb" onclick="applyStampPreset('DRAFT', '#2563eb')">DRAFT</button>
+          <button class="stamp-preset-btn" style="color:#7c3aed" onclick="applyStampPreset('RECEIVED', '#7c3aed')">RECEIVED</button>
+          <button class="stamp-preset-btn" style="color:#b91c1c" onclick="applyStampPreset('VOID', '#b91c1c')">VOID</button>
+        </div>
+        <div class="stamp-preview-box"><img id="stampPreviewImg" alt="Stamp Preview" /></div>
+        <div class="form-row">
+          <input type="text" id="stampTextInput" value="APPROVED" placeholder="Stamp text..." oninput="renderStampPreview()" />
+          <input type="color" id="stampColorInput" value="#15803d" oninput="renderStampPreview()" style="width:34px;height:32px;border:1px solid #cbd5e1;border-radius:6px;" />
+        </div>
+        <div class="form-row">
+          <select id="stampStyleSelect" onchange="renderStampPreview()">
+            <option value="rubber">Rubber Stamp (Tilted)</option>
+            <option value="box">Clean Border Box</option>
+            <option value="solid">Solid Filled Badge</option>
+          </select>
+          <label class="find-chk"><input type="checkbox" id="stampDateChk" checked onchange="renderStampPreview()" /> Add Date</label>
+          <label style="display:inline-flex; align-items:center; gap:5px;">Opacity: <input type="range" id="stampOpacity" min="0.35" max="1" step="0.05" value="0.85" oninput="renderStampPreview()" style="width:75px" /></label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeStampModal()">Cancel</button>
+        <button class="btn" style="background:#2563eb; border-color:#2563eb; color:#fff;" onclick="confirmStamp()">Place Stamp</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <span id="statusText">Ready — Upload any PDF or picture to begin</span>
+    <div class="status-right">
+      <span><span class="kbd">↻</span> Rotate 360° (<span class="kbd">Shift</span> 15°)</span>
+      <span><span class="kbd">●</span> Resize</span>
+      <span><span class="kbd">Ctrl+F</span> Find</span>
+      <span><span class="kbd">Ctrl+Z</span> Undo</span>
+      <span id="editCount">Changes: 0</span>
+    </div>
+  </div>
+
+  <script>
+    let currentFileId = null, currentFilename = "", pagesData = [];
+    let editsMap = {}, newTexts = [], whiteouts = [], images = [], historyStack = [];
+    let selected = null, isEditingInline = false, mode = "edit", pendingPlacement = null;
+    let activeBold = false, activeItalic = false, autoFitGlobal = true, snapEnabled = true, showOutlines = true;
+    let zoomFactor = 1.0;
+    const BASE_SCALE = 1.5, SNAP_THRESHOLD_PT = 3.5, NEW_TEXT_BASELINE_RATIO = 0.85;
+    const getScale = () => BASE_SCALE * zoomFactor;
+
+    const loadedWebFonts = new Set(["Arimo","Tinos","Carlito","Caladea","Gelasio","Cousine","Open Sans","Dancing Script","Great Vibes","Caveat","Pacifico"]);
+    const customFontCssMap = {}, injectedCustomFaces = new Set();
+    let searchMatches = [], activeMatchIdx = -1;
+    let activeSigTab = "draw", sigInkColor = "#111827", selectedTypedFontIdx = 0, uploadedSigImg = null, processedUploadSigUrl = null;
+    let savedSignatures = [];
+    try { savedSignatures = JSON.parse(localStorage.getItem("snappdf_sigs_v1") || "[]"); } catch {}
+    const TYPED_SIG_FONTS = [
+      { css: "'Dancing Script', 'Segoe Script', cursive" },
+      { css: "'Great Vibes', 'Brush Script MT', cursive" },
+      { css: "'Caveat', 'Segoe Script', cursive" },
+      { css: "'Pacifico', 'Brush Script MT', cursive" },
+    ];
+    const measureCtx = document.createElement("canvas").getContext("2d");
+
+    function normDeg(deg) { let d = Number(deg || 0) % 360; if (d < 0) d += 360; return Math.round(d * 10) / 10; }
+    function fmtDeg(deg) { const d = normDeg(deg); return Number.isInteger(d) ? `${d}°` : `${d.toFixed(1)}°`; }
+
+    function ensureWebFontLoaded(fam) {
+      if (!fam || loadedWebFonts.has(fam)) return;
+      loadedWebFonts.add(fam);
+      const q = encodeURIComponent(fam).replace(/%20/g, "+");
+      const link = document.createElement("link"); link.rel = "stylesheet";
+      link.href = `https://fonts.googleapis.com/css2?family=${q}:ital,wght@0,400;0,700;1,400;1,700&display=swap`;
+      link.onerror = () => {
+        const l2 = document.createElement("link"); l2.rel = "stylesheet"; l2.href = `https://fonts.googleapis.com/css2?family=${q}&display=swap`;
+        l2.onload = () => document.fonts ? document.fonts.ready.then(renderAllOverlays) : renderAllOverlays();
+        document.head.appendChild(l2);
+      };
+      link.onload = () => document.fonts ? document.fonts.ready.then(renderAllOverlays) : renderAllOverlays();
+      document.head.appendChild(link);
+    }
+
+    function registerCustomFontFace(value, alias, url) {
+      customFontCssMap[value] = alias;
+      if (injectedCustomFaces.has(value)) return;
+      injectedCustomFaces.add(value);
+      const s = document.createElement("style");
+      s.textContent = `@font-face { font-family: '${alias}'; src: url('${url}'); font-display: swap; }`;
+      document.head.appendChild(s);
+    }
+
+    function matchCloudFamilyClient(origFont) {
+      let raw = (origFont || "").toLowerCase();
+      if (raw.includes("+")) raw = raw.split("+", 1)[1];
+      if (raw.includes("calibri") || raw.includes("carlito")) return "Carlito";
+      if (raw.includes("cambria") || raw.includes("caladea")) return "Caladea";
+      if (raw.includes("times") || raw.includes("tiro") || raw.includes("tinos") || raw.includes("liberation serif")) return "Tinos";
+      if (raw.includes("georgia") || raw.includes("gelasio")) return "Gelasio";
+      if (raw.includes("courier") || raw.includes("cour") || raw.includes("consola") || raw.includes("mono") || raw.includes("cousine")) return "Cousine";
+      if (raw.includes("segoe") || raw.includes("verdana") || raw.includes("tahoma") || raw.includes("open sans")) return "Open Sans";
+      return "Arimo";
+    }
+
+    function getActiveCloudFamilyName(choice, origFont, matched) {
+      const c = (choice || "auto").trim();
+      if (c.startsWith("gfont:")) return c.slice(6).trim();
+      if (c.startsWith("custom:")) return customFontCssMap[c] || "Arimo";
+      return matched || matchCloudFamilyClient(origFont);
+    }
+
+    function cssFontFamily(choice, origFont, matched) {
+      const c = (choice || "auto").trim();
+      if (c.startsWith("custom:")) return customFontCssMap[c] ? `'${customFontCssMap[c]}', 'Arimo', Arial, sans-serif` : "'Arimo', Arial, sans-serif";
+      const fam = getActiveCloudFamilyName(c, origFont, matched);
+      ensureWebFontLoaded(fam);
+      if (fam === "Cousine" || fam.toLowerCase().includes("mono")) return `'${fam}', 'Courier New', monospace`;
+      if (["Tinos","Caladea","Gelasio","Merriweather","Playfair Display","Libre Baskerville","Lora","EB Garamond","PT Serif","Noto Serif","Roboto Slab"].includes(fam)) return `'${fam}', 'Times New Roman', serif`;
+      return `'${fam}', Arial, Helvetica, sans-serif`;
+    }
+
+    function getAutoFitInfo(text, baseSize, origSize, origWidth, fontCss, bold, italic, useAutoFit) {
+      if (!useAutoFit || !origWidth || origWidth < 4 || !text) return { size: baseSize, shrunk: false, overflowing: false };
+      measureCtx.font = `${italic ? "italic" : "normal"} ${bold ? "bold" : "normal"} ${baseSize * 10}px ${fontCss}`;
+      const mPt = measureCtx.measureText(text).width / 10;
+      if (mPt <= origWidth + 0.3) return { size: baseSize, shrunk: false, overflowing: false };
+      const minSize = Math.max(5.5, Math.round((origSize || baseSize) * 0.55 * 10) / 10);
+      const scaled = Math.floor(baseSize * (origWidth / mPt) * 10) / 10;
+      return scaled < minSize ? { size: minSize, shrunk: true, overflowing: true } : { size: scaled, shrunk: true, overflowing: false };
+    }
+
+    function measureTextWidthPt(text, sizePt, fontCss, bold, italic) {
+      if (!text) return 24;
+      measureCtx.font = `${italic ? "italic" : "normal"} ${bold ? "bold" : "normal"} ${sizePt * 10}px ${fontCss}`;
+      return Math.max(12, measureCtx.measureText(text).width / 10);
+    }
+
+    function editBaselineRatio(ed) {
+      const raw = (ed.origin[1] - ed.bbox[1]) / Math.max(ed.orig_size || ed.size || 10, 1);
+      return Math.max(0.72, Math.min(0.95, raw));
+    }
+
+    function syncEditTargetOrigin(ed) {
+      const origW = Math.max(4, ed.bbox[2] - ed.bbox[0]);
+      const fontCss = cssFontFamily(ed.font_choice, ed.orig_font, ed.matched_cloud_font);
+      const fit = getAutoFitInfo(ed.new_text, ed.size, ed.orig_size, origW, fontCss, ed.bold, ed.italic, !!ed.auto_fit);
+      const effSize = fit.size, left = ed.bbox[0] + ed.dx, top = ed.bbox[1] + ed.dy;
+      const baseY = Math.abs(effSize - ed.orig_size) < 0.05 ? (ed.origin[1] + ed.dy) : (top + effSize * editBaselineRatio(ed));
+      ed.target_origin = [Math.round(left * 100) / 100, Math.round(baseY * 100) / 100];
+      const wPt = measureTextWidthPt(ed.new_text, effSize, fontCss, ed.bold, ed.italic);
+      ed.pivot = [Math.round((left + wPt / 2) * 100) / 100, Math.round((top + effSize / 2) * 100) / 100];
+    }
+
+    function syncNewTextMetrics(item) {
+      item.y = Math.round((item.box_top + item.size * NEW_TEXT_BASELINE_RATIO) * 100) / 100;
+      const wPt = measureTextWidthPt(item.text, item.size, cssFontFamily(item.font_choice, "arimo", "Arimo"), item.bold, item.italic);
+      item.pivot = [Math.round((item.x + wPt / 2) * 100) / 100, Math.round((item.box_top + item.size / 2) * 100) / 100];
+    }
+
+    function populateFontSelect(catalog, keepValue) {
+      const sel = document.getElementById("fontSelect"), prevVal = keepValue || sel.value || "auto";
+      sel.innerHTML = "";
+      (catalog.groups || []).forEach(g => {
+        const og = document.createElement("optgroup"); og.label = g.label;
+        (g.options || []).forEach(opt => {
+          const el = document.createElement("option"); el.value = opt.value; el.textContent = opt.name;
+          if (opt.preview_url && opt.family) registerCustomFontFace(opt.value, opt.family, opt.preview_url);
+          og.appendChild(el);
+        });
+        sel.appendChild(og);
+      });
+      sel.value = [...sel.options].some(o => o.value === prevVal) ? prevVal : "auto";
+    }
+    fetch("/api/fonts").then(r => r.json()).then(d => populateFontSelect(d, "auto"));
+
+    function openAddFontModal() { document.getElementById("addFontMsg").textContent = ""; document.getElementById("customGfontInput").value = ""; document.getElementById("addFontModal").classList.add("open"); setTimeout(() => document.getElementById("customGfontInput").focus(), 40); }
+    function closeAddFontModal() { document.getElementById("addFontModal").classList.remove("open"); }
+    function pickGfontChip(name) { document.getElementById("customGfontInput").value = name; loadCustomGoogleFont(); }
+    async function loadCustomGoogleFont() {
+      const fam = document.getElementById("customGfontInput").value.trim(), msg = document.getElementById("addFontMsg"), btn = document.getElementById("loadGfontBtn");
+      if (!fam) return;
+      btn.disabled = true; btn.textContent = "⏳ Caching..."; msg.style.color = "#4b5563"; msg.textContent = `Fetching '${fam}'...`;
+      try {
+        const fd = new FormData(); fd.append("family", fam);
+        const res = await fetch("/api/fonts/load", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Could not load font.");
+        ensureWebFontLoaded(data.family); populateFontSelect(data.catalog, data.value);
+        if (selected && (selected.type === "edit" || selected.type === "new")) onStyleControlChange();
+        msg.style.color = "#059669"; msg.textContent = `✅ '${data.family}' ready!`;
+      } catch (err) { msg.style.color = "#dc2626"; msg.textContent = `❌ ${err.message}`; }
+      finally { btn.disabled = false; btn.textContent = "Download & Add"; }
+    }
+
+    function pushHistory() {
+      historyStack.push(JSON.stringify({ editsMap, newTexts, whiteouts, images }));
+      if (historyStack.length > 40) historyStack.shift();
+    }
+    function undoLast() {
+      if (isEditingInline || !historyStack.length) return;
+      const snap = JSON.parse(historyStack.pop());
+      editsMap = snap.editsMap; newTexts = snap.newTexts; whiteouts = snap.whiteouts || []; images = snap.images || [];
+      selected = null; renderAllOverlays(); updateEditCount();
+      if (document.getElementById("findBar").classList.contains("open")) runFindSearch(true);
+      setStatus("Undid last change.");
+    }
+    function setStatus(m) { document.getElementById("statusText").textContent = m; }
+    function updateEditCount() { document.getElementById("editCount").textContent = `Changes: ${Object.keys(editsMap).length + newTexts.length + whiteouts.length + images.length}`; }
+
+    function toggleGlobalAutoFit() {
+      autoFitGlobal = !autoFitGlobal;
+      const btn = document.getElementById("autoFitBtn");
+      btn.classList.toggle("autofit-on", autoFitGlobal); btn.textContent = autoFitGlobal ? "📐 Auto-Fit" : "Auto-Fit Off";
+      if (selected && selected.type === "edit" && editsMap[selected.id]) { pushHistory(); editsMap[selected.id].auto_fit = autoFitGlobal; renderPageOverlays(selected.pageNum); }
+    }
+
+    function setMode(m) {
+      if (m !== "place") { pendingPlacement = null; document.getElementById("placeBanner").classList.remove("open"); }
+      mode = m; if (m === "select") selected = null;
+      document.getElementById("modeEditBtn").classList.toggle("active", m === "edit");
+      document.getElementById("modeSelectBtn").classList.toggle("active", m === "select");
+      document.getElementById("modeAddBtn").classList.toggle("active", m === "add");
+      document.getElementById("modeWhiteoutBtn").classList.toggle("active", m === "whiteout");
+      document.querySelectorAll(".page-container").forEach(c => c.classList.toggle("cursor-crosshair", m === "whiteout" || m === "place" || m === "add"));
+      renderAllOverlays();
+      if (m === "edit") setStatus("Edit & Move: Click text to edit, drag corners to resize, drag ↻ to rotate 360°.");
+      else if (m === "select") setStatus("Select / Copy: Drag across text and press Ctrl+C.");
+      else if (m === "add") setStatus("Add Text: Click anywhere to place new rotatable text.");
+      else if (m === "whiteout") setStatus("Whiteout: Drag a rectangle over any area to cover it.");
+    }
+    function startPlacement(item) {
+      if (!currentFileId) { alert("Please upload a PDF or picture first."); return; }
+      pendingPlacement = item; setMode("place");
+      document.getElementById("placeBannerText").textContent = `Click anywhere on any page to place your ${item.label}`;
+      document.getElementById("placeBanner").classList.add("open");
+    }
+    function cancelPlacement() { setMode("edit"); }
+    function toggleSnap() { snapEnabled = !snapEnabled; document.getElementById("snapBtn").classList.toggle("snap-on", snapEnabled); setStatus(snapEnabled ? "Magnetic snap ON." : "Magnetic snap OFF."); }
+    function toggleOutlines() { showOutlines = !showOutlines; document.getElementById("outlineBtn").classList.toggle("active", showOutlines); renderAllOverlays(); }
+    function changeZoom(d) {
+      zoomFactor = Math.max(0.5, Math.min(2.0, Math.round((zoomFactor + d) * 100) / 100));
+      document.getElementById("zoomLabel").textContent = `${Math.round(zoomFactor * 100)}%`;
+      if (pagesData.length) { buildPagesDOM(); renderAllOverlays(); }
+    }
+    function toggleStyle(t) {
+      if (t === "bold") { activeBold = !activeBold; document.getElementById("boldBtn").classList.toggle("active", activeBold); }
+      else { activeItalic = !activeItalic; document.getElementById("italicBtn").classList.toggle("active", activeItalic); }
+      onStyleControlChange();
+    }
+    function syncToolbarToItem(item) {
+      if (!item) return;
+      const sel = document.getElementById("fontSelect");
+      sel.value = [...sel.options].some(o => o.value === (item.font_choice || "auto")) ? (item.font_choice || "auto") : "auto";
+      document.getElementById("sizeInput").value = item.size;
+      document.getElementById("colorInput").value = item.color;
+      activeBold = !!item.bold; activeItalic = !!item.italic;
+      document.getElementById("boldBtn").classList.toggle("active", activeBold);
+      document.getElementById("italicBtn").classList.toggle("active", activeItalic);
+    }
+    function onStyleControlChange() {
+      if (!selected || (selected.type !== "edit" && selected.type !== "new")) return;
+      const obj = selected.type === "edit" ? editsMap[selected.id] : newTexts.find(t => t.id === selected.id);
+      if (!obj) return;
+      pushHistory();
+      obj.font_choice = document.getElementById("fontSelect").value;
+      obj.size = Math.max(5, Math.min(160, parseFloat(document.getElementById("sizeInput").value) || obj.size));
+      obj.color = document.getElementById("colorInput").value;
+      obj.bold = activeBold; obj.italic = activeItalic;
+      if (obj.font_choice.startsWith("gfont:")) ensureWebFontLoaded(obj.font_choice.slice(6));
+      if (selected.type === "new") syncNewTextMetrics(obj); else syncEditTargetOrigin(obj);
+      renderPageOverlays(selected.pageNum);
+    }
+
+    // ---- Upload PDF OR Picture ----
+    document.getElementById("fileInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      setStatus("Uploading & preparing file...");
+      const fd = new FormData(); fd.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      if (!res.ok) { const err = await res.json().catch(() => ({})); alert(err.detail || "Upload failed."); setStatus("Upload failed."); return; }
+      const data = await res.json();
+      currentFileId = data.file_id; currentFilename = data.filename; pagesData = data.pages;
+      editsMap = {}; newTexts = []; whiteouts = []; images = []; historyStack = []; selected = null; searchMatches = []; activeMatchIdx = -1;
+      updateEditCount(); buildPagesDOM(); renderAllOverlays();
+      document.getElementById("uploadScreen").style.display = "none";
+      document.getElementById("workspace").style.display = "flex";
+      document.getElementById("applyBtn").disabled = false;
+      setStatus(data.is_image_upload
+        ? `Picture loaded — Click "Run AI OCR" (Auto-Flatten + Fix Shadows) to edit text, or add rotated text/stamps!`
+        : (pagesData.some(p => p.is_scanned) ? `Scanned pages detected — Click "Run AI OCR" to flatten curved pages & unlock text.` : `Loaded ${data.filename} — Click any text to edit, resize, or rotate 360°.`));
+    });
+
+    // ---- OCR + UVDoc Auto-Flatten + Shadow Cleanup ----
+    async function runOcrForPage(pageNum) {
+      if (!currentFileId) return;
+      const btn = document.getElementById(`ocrBtn_${pageNum}`);
+      const autoFlatten = document.getElementById(`flattenChk_${pageNum}`)?.checked ?? true;
+      const fixShadows = document.getElementById(`shadowChk_${pageNum}`)?.checked ?? true;
+      const autoDeskew = document.getElementById(`deskewChk_${pageNum}`)?.checked ?? true;
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Processing..."; }
+      setStatus(`Processing Page ${pageNum + 1}${autoFlatten ? " (Auto-Flatten downloads ~32 MB once)" : ""}...`);
+
+      const fd = new FormData();
+      fd.append("file_id", currentFileId); fd.append("page_num", pageNum);
+      fd.append("auto_flatten", autoFlatten ? "true" : "false");
+      fd.append("fix_shadows", fixShadows ? "true" : "false");
+      fd.append("auto_deskew", autoDeskew ? "true" : "false");
+
+      try {
+        const res = await fetch("/api/ocr", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "OCR failed.");
+        for (const k of Object.keys(editsMap)) if (editsMap[k].page_num === pageNum) delete editsMap[k];
+        selected = null;
+        const page = pagesData[pageNum];
+        page.image = data.image; page.spans = data.spans; page.is_ocr_ready = true;
+        page.flattened = !!data.flattened; page.shadows_fixed = !!data.shadows_fixed; page.skew_angle = data.skew_angle || 0;
+        buildPagesDOM(); renderAllOverlays(); updateEditCount();
+        const tags = [page.flattened ? "Flattened" : null, page.shadows_fixed ? "Shadows fixed" : null, Math.abs(page.skew_angle) >= 0.4 ? `Deskewed ${page.skew_angle}°` : null].filter(Boolean);
+        const warn = data.notes?.length ? ` • ${data.notes.join(" ")}` : "";
+        setStatus(`Page ${pageNum + 1} ready: ${data.spans.length} lines${tags.length ? " (" + tags.join(", ") + ")" : ""}${warn}`);
+      } catch (err) {
+        alert(`OCR Error: ${err.message}`); setStatus(`OCR failed: ${err.message}`);
+        if (btn) { btn.disabled = false; btn.textContent = "🔍 Run AI OCR"; }
+      }
+    }
+
+    async function copyPageText(pageNum) {
+      const page = pagesData[pageNum]; if (!page?.spans.length) return;
+      const lines = page.spans.map(sp => editsMap[sp.id] ? editsMap[sp.id].new_text : sp.text).filter(t => t?.trim());
+      try { await navigator.clipboard.writeText(lines.join("\n")); setStatus(`Copied ${lines.length} lines.`); }
+      catch { setStatus("Use Select mode and press Ctrl+C."); }
+    }
+
+    // ---- Find & Replace ----
+    const escapeRegExp = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    function toggleFindBar(force) {
+      if (!currentFileId) { alert("Upload a file first."); return; }
+      const bar = document.getElementById("findBar");
+      const open = typeof force === "boolean" ? force : !bar.classList.contains("open");
+      bar.classList.toggle("open", open); document.getElementById("findToggleBtn").classList.toggle("active", open);
+      if (open) { const inp = document.getElementById("findInput"); inp.focus(); inp.select(); runFindSearch(); }
+      else { searchMatches = []; activeMatchIdx = -1; renderAllOverlays(); }
+    }
+    function runFindSearch(keepIdx = false) {
+      const q = document.getElementById("findInput").value, mc = document.getElementById("findCaseChk").checked;
+      searchMatches = [];
+      if (q) {
+        const needle = mc ? q : q.toLowerCase();
+        pagesData.forEach(p => p.spans.forEach(sp => {
+          const t = editsMap[sp.id] ? editsMap[sp.id].new_text : sp.text;
+          if ((mc ? t : t.toLowerCase()).includes(needle)) searchMatches.push({ pageNum: p.page_num, spanId: sp.id });
+        }));
+      }
+      activeMatchIdx = !searchMatches.length ? -1 : (keepIdx && activeMatchIdx >= 0 && activeMatchIdx < searchMatches.length ? activeMatchIdx : 0);
+      document.getElementById("findCount").textContent = searchMatches.length ? `${activeMatchIdx + 1} / ${searchMatches.length}` : "0 / 0";
+      renderAllOverlays();
+      if (activeMatchIdx >= 0 && !keepIdx) scrollToActiveMatch();
+    }
+    function stepFind(dir) {
+      if (!searchMatches.length) return;
+      activeMatchIdx = (activeMatchIdx + dir + searchMatches.length) % searchMatches.length;
+      document.getElementById("findCount").textContent = `${activeMatchIdx + 1} / ${searchMatches.length}`;
+      renderAllOverlays(); scrollToActiveMatch();
+    }
+    function scrollToActiveMatch() {
+      const m = searchMatches[activeMatchIdx]; if (!m) return;
+      (document.getElementById(`drag_${m.spanId}`) || document.getElementById(`span_${m.spanId}`))?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    function ensureEditEntry(pageNum, span) {
+      if (!editsMap[span.id]) {
+        const ang = normDeg(span.angle || 0);
+        editsMap[span.id] = {
+          id: span.id, page_num: pageNum, bbox: [...span.bbox], origin: [...span.origin], target_origin: [...span.origin],
+          dx: 0, dy: 0, orig_text: span.text, orig_font: span.font, orig_angle: ang, rotation: ang,
+          pivot: [(span.bbox[0] + span.bbox[2]) / 2, (span.bbox[1] + span.bbox[3]) / 2],
+          matched_cloud_font: span.matched_cloud_font || matchCloudFamilyClient(span.font),
+          orig_size: span.size, auto_fit: autoFitGlobal, bg_color: span.bg_color || "#ffffff",
+          font_choice: "auto", size: span.size, color: span.color, bold: span.bold, italic: span.italic, new_text: span.text,
+        };
+      }
+      return editsMap[span.id];
+    }
+    function replaceCurrentMatch() {
+      if (activeMatchIdx < 0) return;
+      const q = document.getElementById("findInput").value, rep = document.getElementById("replaceInput").value, mc = document.getElementById("findCaseChk").checked;
+      if (!q) return;
+      const m = searchMatches[activeMatchIdx], sp = pagesData[m.pageNum].spans.find(s => s.id === m.spanId); if (!sp) return;
+      pushHistory(); const ed = ensureEditEntry(m.pageNum, sp);
+      ed.new_text = ed.new_text.replace(new RegExp(escapeRegExp(q), mc ? "g" : "gi"), () => rep);
+      syncEditTargetOrigin(ed); updateEditCount(); runFindSearch(true);
+    }
+    function replaceAllMatches() {
+      const q = document.getElementById("findInput").value, rep = document.getElementById("replaceInput").value, mc = document.getElementById("findCaseChk").checked;
+      if (!q || !searchMatches.length) return;
+      pushHistory(); const rx = new RegExp(escapeRegExp(q), mc ? "g" : "gi"); let count = 0;
+      searchMatches.forEach(m => {
+        const sp = pagesData[m.pageNum].spans.find(s => s.id === m.spanId); if (!sp) return;
+        const ed = ensureEditEntry(m.pageNum, sp), u = ed.new_text.replace(rx, () => rep);
+        if (u !== ed.new_text) { ed.new_text = u; syncEditTargetOrigin(ed); count++; }
+      });
+      updateEditCount(); runFindSearch(false); setStatus(`Replaced ${count} match${count === 1 ? "" : "es"}.`);
+    }
+
+    // ---- Signature / Image / Stamp ----
+    const sigCanvas = document.getElementById("sigDrawCanvas"), sigCtx = sigCanvas.getContext("2d");
+    let isDrawingSig = false;
+    const getCanvasPos = (c, ev) => { const r = c.getBoundingClientRect(), t = ev.touches ? ev.touches[0] : ev; return { x: (t.clientX - r.left) * (c.width / r.width), y: (t.clientY - r.top) * (c.height / r.height) }; };
+    const startSig = ev => { ev.preventDefault(); isDrawingSig = true; const p = getCanvasPos(sigCanvas, ev); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); sigCtx.strokeStyle = sigInkColor; sigCtx.lineWidth = parseFloat(document.getElementById("sigWidthRange").value) || 2.5; sigCtx.lineCap = "round"; sigCtx.lineJoin = "round"; };
+    const moveSig = ev => { if (!isDrawingSig) return; ev.preventDefault(); const p = getCanvasPos(sigCanvas, ev); sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); };
+    sigCanvas.addEventListener("mousedown", startSig); sigCanvas.addEventListener("mousemove", moveSig); window.addEventListener("mouseup", () => isDrawingSig = false);
+    sigCanvas.addEventListener("touchstart", startSig, { passive: false }); sigCanvas.addEventListener("touchmove", moveSig, { passive: false }); window.addEventListener("touchend", () => isDrawingSig = false);
+    function setSigInk(col, el) { sigInkColor = col; document.querySelectorAll(".ink-dot").forEach(d => d.classList.remove("active")); el?.classList.add("active"); }
+    function clearSigCanvas() { sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); }
+    function openSignModal() { if (!currentFileId) { alert("Upload a file first."); return; } document.getElementById("signModal").classList.add("open"); updateTypedSigCards(); renderSavedSigsUI(); }
+    function closeSignModal() { document.getElementById("signModal").classList.remove("open"); }
+    function switchSigTab(t) {
+      activeSigTab = t;
+      ["draw","type","upload"].forEach(k => {
+        document.getElementById("sigTab" + k[0].toUpperCase() + k.slice(1)).classList.toggle("active", k === t);
+        document.getElementById("sigPanel" + k[0].toUpperCase() + k.slice(1)).style.display = k === t ? "block" : "none";
+      });
+      if (t === "type") updateTypedSigCards();
+    }
+    function updateTypedSigCards() {
+      const name = document.getElementById("sigTypeInput").value.trim() || "Your Signature", col = document.getElementById("sigTypeColor").value;
+      const list = document.getElementById("typedSigList"); list.innerHTML = "";
+      TYPED_SIG_FONTS.forEach((f, i) => {
+        const d = document.createElement("div"); d.className = "typed-sig-card" + (i === selectedTypedFontIdx ? " active" : "");
+        d.style.fontFamily = f.css; d.style.color = col; d.textContent = name;
+        d.onclick = () => { selectedTypedFontIdx = i; updateTypedSigCards(); }; list.appendChild(d);
+      });
+    }
+    function cropCanvasToPng(src, pad = 10) {
+      const { width, height } = src, d = src.getContext("2d").getImageData(0, 0, width, height).data;
+      let minX = width, minY = height, maxX = -1, maxY = -1;
+      for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (d[(y * width + x) * 4 + 3] > 8) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+      if (maxX < minX || maxY < minY) return null;
+      const x0 = Math.max(0, minX - pad), y0 = Math.max(0, minY - pad), cw = Math.min(width - x0, maxX - minX + 1 + pad * 2), ch = Math.min(height - y0, maxY - minY + 1 + pad * 2);
+      const out = document.createElement("canvas"); out.width = cw; out.height = ch; out.getContext("2d").drawImage(src, x0, y0, cw, ch, 0, 0, cw, ch);
+      return { dataUrl: out.toDataURL("image/png"), aspect: cw / ch };
+    }
+    document.getElementById("sigUploadInput").addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { uploadedSigImg = im; processUploadedSig(); }; im.src = r.result; }; r.readAsDataURL(f);
+    });
+    function processUploadedSig() {
+      if (!uploadedSigImg) return;
+      const rm = document.getElementById("sigRemoveBgChk").checked, th = parseInt(document.getElementById("sigBgThresh").value, 10) || 205;
+      const rat = Math.min(1, 700 / Math.max(uploadedSigImg.width, uploadedSigImg.height)), w = Math.max(10, Math.round(uploadedSigImg.width * rat)), h = Math.max(10, Math.round(uploadedSigImg.height * rat));
+      const c = document.createElement("canvas"); c.width = w; c.height = h; const ctx = c.getContext("2d"); ctx.drawImage(uploadedSigImg, 0, 0, w, h);
+      if (rm) {
+        const id = ctx.getImageData(0, 0, w, h), d = id.data;
+        for (let i = 0; i < d.length; i += 4) { const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; if (lum >= th) d[i + 3] = 0; else if (lum > th - 25) d[i + 3] = Math.round(d[i + 3] * ((th - lum) / 25)); }
+        ctx.putImageData(id, 0, 0);
+      }
+      const cr = cropCanvasToPng(c, 8); if (!cr) return;
+      processedUploadSigUrl = cr; const p = document.getElementById("sigUploadPreview"); p.src = cr.dataUrl; p.style.display = "block"; document.getElementById("sigUploadPlaceholder").style.display = "none";
+    }
+    function renderSavedSigsUI() {
+      const wrap = document.getElementById("savedSigsWrap"), row = document.getElementById("savedSigsRow");
+      if (!savedSignatures.length) { wrap.style.display = "none"; return; }
+      wrap.style.display = "block"; row.innerHTML = "";
+      savedSignatures.forEach(s => {
+        const ch = document.createElement("div"); ch.className = "saved-sig-chip"; const im = document.createElement("img"); im.src = s.dataUrl; ch.appendChild(im);
+        ch.onclick = () => { closeSignModal(); startPlacement({ kind: "signature", dataUrl: s.dataUrl, aspect: s.aspect, defaultW: 120, label: "Signature" }); };
+        row.appendChild(ch);
+      });
+    }
+    function confirmSignature() {
+      let res = null;
+      if (activeSigTab === "draw") { res = cropCanvasToPng(sigCanvas, 10); if (!res) { alert("Draw signature first."); return; } }
+      else if (activeSigTab === "type") {
+        const n = document.getElementById("sigTypeInput").value.trim(); if (!n) { alert("Type your name first."); return; }
+        const c = document.createElement("canvas"); c.width = 900; c.height = 220; const ctx = c.getContext("2d");
+        ctx.font = `76px ${TYPED_SIG_FONTS[selectedTypedFontIdx].css}`; ctx.fillStyle = document.getElementById("sigTypeColor").value; ctx.textBaseline = "middle"; ctx.fillText(n, 30, 115);
+        res = cropCanvasToPng(c, 12);
+      } else { if (!processedUploadSigUrl) { alert("Upload a signature image first."); return; } res = processedUploadSigUrl; }
+      if (!res) return;
+      savedSignatures = [res, ...savedSignatures.filter(s => s.dataUrl !== res.dataUrl)].slice(0, 5);
+      try { localStorage.setItem("snappdf_sigs_v1", JSON.stringify(savedSignatures)); } catch {}
+      closeSignModal(); startPlacement({ kind: "signature", dataUrl: res.dataUrl, aspect: res.aspect, defaultW: 125, label: "Signature" });
+    }
+
+    function triggerImageUpload() { if (!currentFileId) { alert("Upload a file first."); return; } const i = document.getElementById("imgUploadInput"); i.value = ""; i.click(); }
+    document.getElementById("imgUploadInput").addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader(); r.onload = () => {
+        const im = new Image(); im.onload = () => {
+          const rat = Math.min(1, 1200 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+          c.width = Math.round(im.width * rat); c.height = Math.round(im.height * rat); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+          startPlacement({ kind: "image", dataUrl: c.toDataURL("image/png"), aspect: c.width / c.height, defaultW: 140, label: "Image" });
+        }; im.src = r.result;
+      }; r.readAsDataURL(f);
+    });
+
+    let currentStampObj = null;
+    function openStampModal() { if (!currentFileId) { alert("Upload a file first."); return; } document.getElementById("stampModal").classList.add("open"); renderStampPreview(); }
+    function closeStampModal() { document.getElementById("stampModal").classList.remove("open"); }
+    function applyStampPreset(t, c) { document.getElementById("stampTextInput").value = t; document.getElementById("stampColorInput").value = c; renderStampPreview(); }
+    function renderStampPreview() {
+      const text = (document.getElementById("stampTextInput").value.trim() || "STAMP").toUpperCase(), color = document.getElementById("stampColorInput").value;
+      const style = document.getElementById("stampStyleSelect").value, incDate = document.getElementById("stampDateChk").checked, op = parseFloat(document.getElementById("stampOpacity").value) || 0.85;
+      const c = document.createElement("canvas"); c.width = 760; c.height = 300; const ctx = c.getContext("2d");
+      ctx.save(); ctx.globalAlpha = op; ctx.translate(c.width / 2, c.height / 2); if (style === "rubber") ctx.rotate(-0.14);
+      ctx.font = "900 54px 'Segoe UI', Arial, sans-serif";
+      const boxW = Math.max(ctx.measureText(text).width + 70, 240), boxH = incDate ? 126 : 94, rx = -boxW / 2, ry = -boxH / 2;
+      if (style === "solid") { ctx.fillStyle = color; ctx.beginPath(); ctx.roundRect(rx, ry, boxW, boxH, 14); ctx.fill(); ctx.fillStyle = "#fff"; }
+      else {
+        ctx.strokeStyle = color; ctx.lineWidth = style === "rubber" ? 7 : 5; ctx.beginPath(); ctx.roundRect(rx, ry, boxW, boxH, style === "rubber" ? 10 : 8); ctx.stroke();
+        if (style === "rubber") { ctx.lineWidth = 2.5; ctx.beginPath(); ctx.roundRect(rx + 8, ry + 8, boxW - 16, boxH - 16, 6); ctx.stroke(); }
+        ctx.fillStyle = color;
+      }
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, 0, incDate ? -14 : 2);
+      if (incDate) { ctx.font = "700 22px 'Segoe UI', Arial, sans-serif"; ctx.fillText(new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }), 0, 32); }
+      ctx.restore();
+      const cr = cropCanvasToPng(c, 8); if (cr) { currentStampObj = cr; document.getElementById("stampPreviewImg").src = cr.dataUrl; }
+    }
+    function confirmStamp() { if (!currentStampObj) renderStampPreview(); if (!currentStampObj) return; closeStampModal(); startPlacement({ kind: "stamp", dataUrl: currentStampObj.dataUrl, aspect: currentStampObj.aspect, defaultW: 135, label: "Stamp" }); }
+
+    // ---- Build Pages ----
+    function buildPagesDOM() {
+      const ws = document.getElementById("workspace"); ws.innerHTML = "";
+      const scale = getScale();
+      pagesData.forEach(page => {
+        const wrapper = document.createElement("div"); wrapper.className = "page-wrapper"; wrapper.style.width = `${page.width * scale}px`;
+        const header = document.createElement("div");
+        let hCls = "page-header", lbl = `Page ${page.page_num + 1}`;
+        if (page.is_ocr_ready) {
+          hCls += " ocr-done";
+          const tags = [`${page.spans.length} lines`, page.flattened ? "Flattened" : null, page.shadows_fixed ? "Shadows fixed" : null, Math.abs(page.skew_angle) >= 0.4 ? `Deskewed ${page.skew_angle}°` : null].filter(Boolean);
+          lbl = `✅ Page ${page.page_num + 1} • ${tags.join(" • ")}`;
+        } else if (page.is_image_upload) { hCls += " scanned-alert"; lbl = "📷 Picture • Click Run AI OCR to flatten, clean shadows & edit text"; }
+        else if (page.is_scanned) { hCls += " scanned-alert"; lbl = page.has_old_ocr ? `⚠️ Page ${page.page_num + 1} • Scanned PDF (old OCR) — Re-run AI OCR` : `⚠️ Page ${page.page_num + 1} • Scanned Image (not selectable yet)`; }
+        header.className = hCls;
+
+        const left = document.createElement("div"); left.className = "page-header-left"; left.textContent = lbl; header.appendChild(left);
+        const right = document.createElement("div"); right.className = "page-header-right";
+        if (page.spans.length) {
+          const cb = document.createElement("button"); cb.className = "btn"; cb.style.padding = "3px 8px"; cb.textContent = "📋 Copy All"; cb.onclick = () => copyPageText(page.page_num); right.appendChild(cb);
+        }
+        const addChk = (id, text, title) => {
+          const l = document.createElement("label"); l.className = "ocr-opt-label"; l.title = title;
+          const c = document.createElement("input"); c.type = "checkbox"; c.id = id; c.checked = true;
+          l.appendChild(c); l.appendChild(document.createTextNode(" " + text)); right.appendChild(l);
+        };
+        addChk(`flattenChk_${page.page_num}`, "Auto-Flatten", "Flatten curved book pages (UVDoc ~32 MB one-time download)");
+        addChk(`shadowChk_${page.page_num}`, "Fix Shadows", "Lift dark book spine & corner shadows");
+        addChk(`deskewChk_${page.page_num}`, "Deskew", "Straighten global page tilt");
+
+        const ob = document.createElement("button"); ob.id = `ocrBtn_${page.page_num}`; ob.className = (page.is_scanned && !page.is_ocr_ready) ? "btn btn-ocr" : "btn";
+        ob.style.padding = "3px 9px"; ob.textContent = page.is_ocr_ready ? "↻ Re-run OCR" : "🔍 Run AI OCR"; ob.onclick = () => runOcrForPage(page.page_num);
+        right.appendChild(ob); header.appendChild(right); wrapper.appendChild(header);
+
+        const container = document.createElement("div");
+        container.className = "page-container" + ((mode === "whiteout" || mode === "place" || mode === "add") ? " cursor-crosshair" : "");
+        container.id = `pageContainer_${page.page_num}`; container.style.width = `${page.width * scale}px`; container.style.height = `${page.height * scale}px`;
+        const img = document.createElement("img"); img.className = "page-bg"; img.src = page.image; container.appendChild(img);
+        const overlay = document.createElement("div"); overlay.className = "overlay-layer"; overlay.id = `overlay_${page.page_num}`; container.appendChild(overlay);
+        const guideLayer = document.createElement("div"); guideLayer.className = "guide-layer"; guideLayer.id = `guides_${page.page_num}`; container.appendChild(guideLayer);
+
+        container.addEventListener("mousedown", ev => {
+          if (mode !== "whiteout" || ev.button !== 0 || ev.target.closest(".whiteout-item,.mini-bar,.rotate-handle,.resize-handle")) return;
+          ev.preventDefault(); startWhiteoutDraw(ev, page.page_num, container);
+        });
+        container.addEventListener("click", ev => {
+          if (isEditingInline) return;
+          if (mode === "place" && pendingPlacement) {
+            const r = container.getBoundingClientRect(), cx = (ev.clientX - r.left) / getScale(), cy = (ev.clientY - r.top) / getScale();
+            const w = Math.min(pendingPlacement.defaultW, page.width * 0.7), h = w / pendingPlacement.aspect;
+            const x = Math.max(0, Math.min(page.width - w, cx - w / 2)), y = Math.max(0, Math.min(page.height - h, cy - h / 2));
+            pushHistory(); const id = `img_${Date.now()}`;
+            images.push({ id, page_num: page.page_num, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, w: Math.round(w * 100) / 100, h: Math.round(h * 100) / 100, rotation: 0, data_url: pendingPlacement.dataUrl, kind: pendingPlacement.kind, aspect: pendingPlacement.aspect });
+            const lblP = pendingPlacement.label; selected = { type: "image", id, pageNum: page.page_num }; setMode("edit"); updateEditCount();
+            setStatus(`${lblP} placed — drag corners to resize or drag ↻ to rotate 360°.`); return;
+          }
+          if (ev.target !== container) return;
+          if (mode === "add") { const r = container.getBoundingClientRect(); openNewTextCreator(page.page_num, (ev.clientX - r.left) / getScale(), (ev.clientY - r.top) / getScale()); }
+          else if (mode === "edit" && selected) { selected = null; renderAllOverlays(); }
+        });
+
+        wrapper.appendChild(container); ws.appendChild(wrapper);
+      });
+    }
+
+    function startWhiteoutDraw(downEv, pageNum, container) {
+      const r = container.getBoundingClientRect(), scale = getScale(), page = pagesData[pageNum];
+      const sx = Math.max(0, Math.min(page.width, (downEv.clientX - r.left) / scale)), sy = Math.max(0, Math.min(page.height, (downEv.clientY - r.top) / scale));
+      const pv = document.createElement("div"); pv.className = "whiteout-preview"; pv.style.left = `${sx * scale}px`; pv.style.top = `${sy * scale}px`; container.appendChild(pv);
+      let cx = sx, cy = sy;
+      const onMove = mv => {
+        cx = Math.max(0, Math.min(page.width, (mv.clientX - r.left) / scale)); cy = Math.max(0, Math.min(page.height, (mv.clientY - r.top) / scale));
+        pv.style.left = `${Math.min(sx, cx) * scale}px`; pv.style.top = `${Math.min(sy, cy) * scale}px`;
+        pv.style.width = `${Math.abs(cx - sx) * scale}px`; pv.style.height = `${Math.abs(cy - sy) * scale}px`;
+      };
+      const onUp = () => {
+        window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); pv.remove();
+        const w = Math.round(Math.abs(cx - sx) * 100) / 100, h = Math.round(Math.abs(cy - sy) * 100) / 100;
+        if (w < 4 || h < 4) return;
+        pushHistory(); const id = `wo_${Date.now()}`;
+        whiteouts.push({ id, page_num: pageNum, x: Math.round(Math.min(sx, cx) * 100) / 100, y: Math.round(Math.min(sy, cy) * 100) / 100, w, h, rotation: 0, color: "#ffffff" });
+        selected = { type: "whiteout", id, pageNum }; updateEditCount(); renderPageOverlays(pageNum);
+      };
+      window.addEventListener("mousemove", onMove); window.addEventListener("mouseup", onUp);
+    }
+
+    function renderAllOverlays() { pagesData.forEach(p => renderPageOverlays(p.page_num)); }
+
+    function positionFloatingMiniBar(bar, el, pageNum) {
+      if (!bar || !el) return;
+      const scale = getScale(), page = pagesData[pageNum];
+      const leftPt = parseFloat(el.style.left) / scale, topPt = parseFloat(el.style.top) / scale;
+      const wPt = el.offsetWidth / scale, hPt = el.offsetHeight / scale;
+      const th = normDeg(el.dataset.rot || 0) * Math.PI / 180;
+      const expH = wPt * Math.abs(Math.sin(th)) + hPt * Math.abs(Math.cos(th));
+      const cx = leftPt + wPt / 2, cy = topPt + hPt / 2;
+      bar.style.left = `${Math.max(85, Math.min(page.width * scale - 85, cx * scale))}px`;
+      bar.style.top = (cy - expH / 2) * scale > 68 ? `${(cy - expH / 2) * scale - 56}px` : `${(cy + expH / 2) * scale + 24}px`;
+    }
+
+    function renderPageOverlays(pageNum) {
+      const page = pagesData[pageNum], overlay = document.getElementById(`overlay_${pageNum}`);
+      if (!overlay) return;
+      overlay.innerHTML = "";
+      const scale = getScale();
+      const hitSet = new Set(searchMatches.filter(m => m.pageNum === pageNum).map(m => m.spanId));
+      const activeMatch = activeMatchIdx >= 0 ? searchMatches[activeMatchIdx] : null;
+      const activeSpanId = activeMatch?.pageNum === pageNum ? activeMatch.spanId : null;
+      let activeBarInfo = null;
+
+      // 1. Whiteouts
+      whiteouts.filter(w => w.page_num === pageNum).forEach(item => {
+        const box = document.createElement("div"), rot = normDeg(item.rotation || 0);
+        const isSel = mode !== "select" && selected?.type === "whiteout" && selected.id === item.id;
+        box.id = `drag_${item.id}`; box.dataset.rot = rot;
+        box.className = "whiteout-item" + (showOutlines && mode !== "select" ? " show-outline" : "") + (isSel ? " selected" : "");
+        box.style.cssText = `left:${item.x * scale}px;top:${item.y * scale}px;width:${item.w * scale}px;height:${item.h * scale}px;background:${item.color};${rot ? `transform:rotate(${rot}deg);` : ""}`;
+        if (mode === "select") { box.style.pointerEvents = "none"; overlay.appendChild(box); return; }
+        if (isSel) { attachBoxResizeHandles(box, "whiteout", item, pageNum, false); attachRotateHandle(box, "whiteout", item, pageNum); activeBarInfo = { bar: buildWhiteoutMiniBar(item), el: box }; }
+        box.addEventListener("mousedown", ev => {
+          if (ev.button !== 0 || mode === "place" || ev.target.closest(".resize-handle,.rotate-handle")) return;
+          ev.stopPropagation(); selected = { type: "whiteout", id: item.id, pageNum }; renderPageOverlays(pageNum);
+          const ref = document.getElementById(`drag_${item.id}`); if (ref) beginDragSession(ev, "whiteout", item.id, pageNum, ref, true);
+        });
+        overlay.appendChild(box);
+      });
+
+      // 2. Spans (digital or OCR)
+      page.spans.forEach(span => {
+        const edit = editsMap[span.id], [x0, y0, x1, y1] = span.bbox, origW = Math.max(4, x1 - x0), origAng = normDeg(span.angle || 0);
+        const isHit = hitSet.has(span.id), isActiveHit = activeSpanId === span.id;
+
+        if (mode === "select") {
+          if (edit) {
+            const mask = document.createElement("div"); mask.className = "orig-mask";
+            mask.style.cssText = `left:${(x0 - 0.5) * scale}px;top:${(y0 + 0.2) * scale}px;width:${(x1 - x0 + 1) * scale}px;height:${Math.max((y1 - y0 - 0.4) * scale, 2)}px;background:${edit.bg_color || "#fff"};${origAng ? `transform:rotate(${origAng}deg);` : ""}`;
+            overlay.appendChild(mask);
+            const fCss = cssFontFamily(edit.font_choice, edit.orig_font, edit.matched_cloud_font);
+            const fit = getAutoFitInfo(edit.new_text, edit.size, edit.orig_size, origW, fCss, edit.bold, edit.italic, !!edit.auto_fit);
+            const rot = normDeg(edit.rotation || 0), vis = document.createElement("div");
+            vis.style.cssText = `position:absolute;left:${(x0 + edit.dx) * scale}px;top:${(y0 + edit.dy) * scale}px;font-size:${fit.size * scale}px;color:${edit.color};font-family:${fCss};font-weight:${edit.bold ? "bold" : "normal"};font-style:${edit.italic ? "italic" : "normal"};white-space:pre;line-height:1;user-select:text;cursor:text;z-index:40;transform-origin:center center;${rot ? `transform:rotate(${rot}deg);` : ""}`;
+            vis.textContent = edit.new_text; overlay.appendChild(vis); return;
+          }
+          const sel = document.createElement("div"); sel.className = "selectable-span";
+          const fPx = Math.max(7, (y1 - y0) * scale * 0.88);
+          sel.style.cssText = `left:${x0 * scale}px;top:${y0 * scale}px;font-size:${fPx}px;font-family:'Arimo',Arial,sans-serif;`;
+          sel.textContent = span.text; measureCtx.font = `${fPx}px 'Arimo',Arial,sans-serif`;
+          const mw = measureCtx.measureText(span.text).width;
+          sel.style.transform = `${origAng ? `rotate(${origAng}deg) ` : ""}scaleX(${mw > 2 ? Math.max(8, (x1 - x0) * scale) / mw : 1})`;
+          overlay.appendChild(sel); return;
+        }
+
+        if (!edit) {
+          const el = document.createElement("div"); el.id = `span_${span.id}`;
+          el.className = "text-span" + (isActiveHit ? " search-hit-active" : (isHit ? " search-hit" : ""));
+          el.style.cssText = `left:${x0 * scale}px;top:${y0 * scale}px;width:${Math.max((x1 - x0) * scale, 10)}px;height:${Math.max((y1 - y0) * scale, 10)}px;${origAng ? `transform:rotate(${origAng}deg);` : ""}`;
+          if (mode === "whiteout" || mode === "place" || mode === "add") { el.style.pointerEvents = "none"; }
+          else {
+            el.title = span.is_ocr ? `OCR (${Math.round((span.confidence || 0) * 100)}%)${origAng ? ` • Tilt ${fmtDeg(origAng)}` : ""} • Click to edit or drag` : `${span.font} → ${span.matched_cloud_font || matchCloudFamilyClient(span.font)} • ${span.size}pt`;
+            el.addEventListener("mousedown", ev => {
+              if (mode !== "edit" || ev.button !== 0 || isEditingInline) return;
+              ev.stopPropagation(); const sx = ev.clientX, sy = ev.clientY; let moved = false;
+              const onM = mv => {
+                if (!moved && Math.hypot(mv.clientX - sx, mv.clientY - sy) > 4) {
+                  moved = true; window.removeEventListener("mousemove", onM); window.removeEventListener("mouseup", onU);
+                  pushHistory(); const ed = ensureEditEntry(pageNum, span);
+                  selected = { type: "edit", id: span.id, pageNum }; syncToolbarToItem(ed); updateEditCount(); renderPageOverlays(pageNum);
+                  const ne = document.getElementById(`drag_${span.id}`); if (ne) beginDragSession(ev, "edit", span.id, pageNum, ne, false);
+                }
+              };
+              const onU = () => { window.removeEventListener("mousemove", onM); window.removeEventListener("mouseup", onU); if (!moved) openInlineEditorForSpan(pageNum, span); };
+              window.addEventListener("mousemove", onM); window.addEventListener("mouseup", onU);
+            });
+          }
+          overlay.appendChild(el);
+        } else {
+          const mask = document.createElement("div"); mask.className = "orig-mask";
+          mask.style.cssText = `left:${(x0 - 0.5) * scale}px;top:${(y0 + 0.2) * scale}px;width:${(x1 - x0 + 1) * scale}px;height:${Math.max((y1 - y0 - 0.4) * scale, 2)}px;background:${edit.bg_color || "#fff"};${origAng ? `transform:rotate(${origAng}deg);` : ""}`;
+          overlay.appendChild(mask);
+
+          const fCss = cssFontFamily(edit.font_choice, edit.orig_font, edit.matched_cloud_font);
+          const fit = getAutoFitInfo(edit.new_text, edit.size, edit.orig_size, origW, fCss, edit.bold, edit.italic, !!edit.auto_fit);
+          const rot = normDeg(edit.rotation || 0), isSel = selected?.type === "edit" && selected.id === edit.id;
+          const box = document.createElement("div"); box.id = `drag_${edit.id}`; box.dataset.rot = rot;
+          box.className = "drag-item" + (showOutlines ? " show-outline" : "") + (isSel ? " selected" : "") + (fit.overflowing ? " autofit-overflow" : "") + (edit.new_text === "" ? " cleared-box" : "") + (isActiveHit ? " search-hit-active" : (isHit ? " search-hit" : ""));
+          box.style.cssText = `left:${(x0 + edit.dx) * scale}px;top:${(y0 + edit.dy) * scale}px;font-size:${fit.size * scale}px;color:${edit.color};font-family:${fCss};font-weight:${edit.bold ? "bold" : "normal"};font-style:${edit.italic ? "italic" : "normal"};${rot ? `transform:rotate(${rot}deg);` : ""}`;
+          box.textContent = edit.new_text === "" ? (showOutlines || isSel ? "cleared" : "") : edit.new_text;
+
+          if (mode === "whiteout" || mode === "place") { box.style.pointerEvents = "none"; }
+          else {
+            if (isSel && !isEditingInline) {
+              attachTextResizeHandles(box, "edit", edit, pageNum, fit.size);
+              attachRotateHandle(box, "edit", edit, pageNum);
+              activeBarInfo = { bar: buildTextMiniBar("edit", edit.id, pageNum, fit, edit), el: box };
+            }
+            box.addEventListener("mousedown", ev => {
+              if (ev.button !== 0 || isEditingInline || ev.target.closest(".resize-handle,.rotate-handle")) return;
+              ev.stopPropagation(); selected = { type: "edit", id: edit.id, pageNum }; syncToolbarToItem(edit); renderPageOverlays(pageNum);
+              const ref = document.getElementById(`drag_${edit.id}`); if (ref) beginDragSession(ev, "edit", edit.id, pageNum, ref, true);
+            });
+            box.addEventListener("dblclick", ev => { ev.stopPropagation(); openInlineEditorForEdit(pageNum, edit); });
+          }
+          overlay.appendChild(box);
+        }
+      });
+
+      // 3. New texts
+      newTexts.filter(t => t.page_num === pageNum).forEach(item => {
+        const rot = normDeg(item.rotation || 0), fCss = cssFontFamily(item.font_choice, "arimo", "Arimo");
+        const isSel = mode === "edit" && selected?.type === "new" && selected.id === item.id;
+        const box = document.createElement("div"); box.id = `drag_${item.id}`; box.dataset.rot = rot;
+        box.className = "drag-item" + (showOutlines && mode !== "select" ? " show-outline" : "") + (isSel ? " selected" : "");
+        box.style.cssText = `left:${item.x * scale}px;top:${item.box_top * scale}px;font-size:${item.size * scale}px;color:${item.color};font-family:${fCss};font-weight:${item.bold ? "bold" : "normal"};font-style:${item.italic ? "italic" : "normal"};${rot ? `transform:rotate(${rot}deg);` : ""}`;
+        box.textContent = item.text;
+        if (mode === "select") { box.style.cursor = "text"; box.style.userSelect = "text"; overlay.appendChild(box); return; }
+        if (mode === "whiteout" || mode === "place") { box.style.pointerEvents = "none"; overlay.appendChild(box); return; }
+        if (isSel && !isEditingInline) {
+          attachTextResizeHandles(box, "new", item, pageNum, item.size);
+          attachRotateHandle(box, "new", item, pageNum);
+          activeBarInfo = { bar: buildTextMiniBar("new", item.id, pageNum, null, item), el: box };
+        }
+        box.addEventListener("mousedown", ev => {
+          if (ev.button !== 0 || isEditingInline || ev.target.closest(".resize-handle,.rotate-handle")) return;
+          ev.stopPropagation(); selected = { type: "new", id: item.id, pageNum }; syncToolbarToItem(item); renderPageOverlays(pageNum);
+          const ref = document.getElementById(`drag_${item.id}`); if (ref) beginDragSession(ev, "new", item.id, pageNum, ref, true);
+        });
+        box.addEventListener("dblclick", ev => { ev.stopPropagation(); openInlineEditorForNew(pageNum, item); });
+        overlay.appendChild(box);
+      });
+
+      // 4. Images / Signatures / Stamps
+      images.filter(im => im.page_num === pageNum).forEach(item => {
+        const rot = normDeg(item.rotation || 0), isSel = mode !== "select" && selected?.type === "image" && selected.id === item.id;
+        const box = document.createElement("div"); box.id = `drag_${item.id}`; box.dataset.rot = rot;
+        box.className = "img-item" + (showOutlines && mode !== "select" ? " show-outline" : "") + (isSel ? " selected" : "");
+        box.style.cssText = `left:${item.x * scale}px;top:${item.y * scale}px;width:${item.w * scale}px;height:${item.h * scale}px;${rot ? `transform:rotate(${rot}deg);` : ""}`;
+        const imEl = document.createElement("img"); imEl.src = item.data_url; box.appendChild(imEl);
+        if (mode === "select" || mode === "whiteout" || mode === "place") { box.style.pointerEvents = "none"; overlay.appendChild(box); return; }
+        if (isSel) {
+          attachBoxResizeHandles(box, "image", item, pageNum, true);
+          attachRotateHandle(box, "image", item, pageNum);
+          activeBarInfo = { bar: buildImageMiniBar(item), el: box };
+        }
+        box.addEventListener("mousedown", ev => {
+          if (ev.button !== 0 || ev.target.closest(".resize-handle,.rotate-handle")) return;
+          ev.stopPropagation(); selected = { type: "image", id: item.id, pageNum }; renderPageOverlays(pageNum);
+          const ref = document.getElementById(`drag_${item.id}`); if (ref) beginDragSession(ev, "image", item.id, pageNum, ref, true);
+        });
+        overlay.appendChild(box);
+      });
+
+      if (activeBarInfo && (mode === "edit" || mode === "whiteout")) {
+        overlay.appendChild(activeBarInfo.bar);
+        positionFloatingMiniBar(activeBarInfo.bar, activeBarInfo.el, pageNum);
+      }
+    }
+
+    // ---- Upright Floating Mini-Bars ----
+    function buildRotResetBtn(item, pageNum) {
+      const b = document.createElement("button"); b.className = "mini-btn rot-pill"; b.title = "Click to reset angle to 0°";
+      b.textContent = `↻ ${fmtDeg(item.rotation || 0)}`;
+      b.addEventListener("mousedown", e => e.stopPropagation());
+      b.addEventListener("click", e => {
+        e.stopPropagation(); if (normDeg(item.rotation || 0) === 0) return;
+        pushHistory(); item.rotation = 0; renderPageOverlays(pageNum); setStatus("Angle reset to 0°.");
+      });
+      return b;
+    }
+    function buildTextMiniBar(type, id, pageNum, fit, item) {
+      const bar = document.createElement("div"); bar.className = "mini-bar"; bar.id = "activeMiniBar"; bar.addEventListener("click", e => e.stopPropagation());
+      const eb = document.createElement("button"); eb.className = "mini-btn"; eb.textContent = "✏️ Edit";
+      eb.addEventListener("mousedown", e => e.stopPropagation());
+      eb.addEventListener("click", e => { e.stopPropagation(); type === "edit" ? openInlineEditorForEdit(pageNum, editsMap[id]) : openInlineEditorForNew(pageNum, newTexts.find(t => t.id === id)); });
+      bar.appendChild(eb);
+      bar.appendChild(buildRotResetBtn(item, pageNum));
+      if (type === "edit") {
+        const af = document.createElement("button");
+        af.className = "mini-btn" + (item.auto_fit ? (fit?.overflowing ? " af-warn" : " af-on") : "");
+        af.textContent = !item.auto_fit ? "AF:OFF" : (fit?.overflowing ? `⚠️ ${fit.size}pt` : (fit?.shrunk ? `AF:${fit.size}pt` : "AF:ON"));
+        af.addEventListener("mousedown", e => e.stopPropagation());
+        af.addEventListener("click", e => { e.stopPropagation(); pushHistory(); item.auto_fit = !item.auto_fit; renderPageOverlays(pageNum); });
+        bar.appendChild(af);
+      }
+      const db = document.createElement("button"); db.className = "mini-btn danger"; db.textContent = type === "edit" ? "↺ Reset" : "🗑 Delete";
+      db.addEventListener("mousedown", e => e.stopPropagation());
+      db.addEventListener("click", e => { e.stopPropagation(); deleteOrResetSelected({ type, id, pageNum }); });
+      bar.appendChild(db);
+      return bar;
+    }
+    function buildWhiteoutMiniBar(item) {
+      const bar = document.createElement("div"); bar.className = "mini-bar"; bar.id = "activeMiniBar"; bar.addEventListener("click", e => e.stopPropagation());
+      ["#ffffff", "#000000", "#f8fafc"].forEach(col => {
+        const d = document.createElement("span"); d.className = "swatch-dot"; d.style.background = col;
+        d.addEventListener("mousedown", e => e.stopPropagation());
+        d.addEventListener("click", e => { e.stopPropagation(); pushHistory(); item.color = col; renderPageOverlays(item.page_num); });
+        bar.appendChild(d);
+      });
+      const pk = document.createElement("input"); pk.type = "color"; pk.value = item.color; pk.style.cssText = "width:20px;height:18px;border:none;background:none;cursor:pointer;";
+      pk.addEventListener("mousedown", e => e.stopPropagation()); pk.addEventListener("input", () => { item.color = pk.value; renderPageOverlays(item.page_num); });
+      bar.appendChild(pk);
+      bar.appendChild(buildRotResetBtn(item, item.page_num));
+      const db = document.createElement("button"); db.className = "mini-btn danger"; db.textContent = "🗑";
+      db.addEventListener("mousedown", e => e.stopPropagation());
+      db.addEventListener("click", e => { e.stopPropagation(); deleteOrResetSelected({ type: "whiteout", id: item.id, pageNum: item.page_num }); });
+      bar.appendChild(db);
+      return bar;
+    }
+    function buildImageMiniBar(item) {
+      const bar = document.createElement("div"); bar.className = "mini-bar"; bar.id = "activeMiniBar"; bar.addEventListener("click", e => e.stopPropagation());
+      bar.appendChild(buildRotResetBtn(item, item.page_num));
+      const dup = document.createElement("button"); dup.className = "mini-btn"; dup.textContent = "❐ Duplicate";
+      dup.addEventListener("mousedown", e => e.stopPropagation());
+      dup.addEventListener("click", e => {
+        e.stopPropagation(); pushHistory(); const cid = `img_${Date.now()}`;
+        images.push({ ...item, id: cid, x: item.x + 14, y: item.y + 14 });
+        selected = { type: "image", id: cid, pageNum: item.page_num }; updateEditCount(); renderPageOverlays(item.page_num);
+      });
+      bar.appendChild(dup);
+      const db = document.createElement("button"); db.className = "mini-btn danger"; db.textContent = "🗑 Delete";
+      db.addEventListener("mousedown", e => e.stopPropagation());
+      db.addEventListener("click", e => { e.stopPropagation(); deleteOrResetSelected({ type: "image", id: item.id, pageNum: item.page_num }); });
+      bar.appendChild(db);
+      return bar;
+    }
+
+    // ---- 360° Rotation Handle (Text, Pictures, Signatures, Stamps & Whiteouts) ----
+    function attachRotateHandle(box, type, item, pageNum) {
+      const stem = document.createElement("div"); stem.className = "rotate-stem"; box.appendChild(stem);
+      const h = document.createElement("div"); h.className = "rotate-handle"; h.textContent = "↻";
+      h.title = "Drag to rotate 360° (Shift = 15° steps, Alt = free)";
+      h.addEventListener("mousedown", ev => {
+        ev.stopPropagation(); ev.preventDefault();
+        const rect = box.getBoundingClientRect(), cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
+        let pushed = false; const bar = document.getElementById("activeMiniBar");
+        const onMove = mv => {
+          if (!pushed) { pushHistory(); pushed = true; }
+          let deg = normDeg(Math.atan2(mv.clientY - cy, mv.clientX - cx) * 180 / Math.PI + 90);
+          if (mv.shiftKey) deg = normDeg(Math.round(deg / 15) * 15);
+          else if (snapEnabled && !mv.altKey) {
+            for (const s of [0, 90, 180, 270, 360]) if (Math.abs(deg - s) <= 4) { deg = s % 360; break; }
+          }
+          item.rotation = deg; box.dataset.rot = deg; box.style.transform = deg ? `rotate(${deg}deg)` : "";
+          if (bar) { const p = bar.querySelector(".rot-pill"); if (p) p.textContent = `↻ ${fmtDeg(deg)}`; positionFloatingMiniBar(bar, box, pageNum); }
+          setStatus(`Angle: ${fmtDeg(deg)}${mv.shiftKey ? " (15° snap)" : (mv.altKey ? " (free)" : "")}`);
+        };
+        const onUp = () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); renderPageOverlays(pageNum); };
+        window.addEventListener("mousemove", onMove); window.addEventListener("mouseup", onUp);
+      });
+      box.appendChild(h);
+    }
+
+    // ---- Corner Resize for Pictures / Signatures / Stamps / Whiteouts ----
+    function attachBoxResizeHandles(box, type, item, pageNum, keepAspectDefault) {
+      ["nw", "ne", "sw", "se"].forEach(corner => {
+        const h = document.createElement("div"); h.className = `resize-handle ${corner}`;
+        h.addEventListener("mousedown", ev => {
+          ev.stopPropagation(); ev.preventDefault();
+          const scale = getScale(), sx = ev.clientX, sy = ev.clientY, ox = item.x, oy = item.y, ow = item.w, oh = item.h;
+          const th = normDeg(item.rotation || 0) * Math.PI / 180, cosT = Math.cos(th), sinT = Math.sin(th);
+          const cx0 = ox + ow / 2, cy0 = oy + oh / 2, aspect = item.aspect || (ow / Math.max(oh, 1));
+          let pushed = false; const bar = document.getElementById("activeMiniBar");
+          const onMove = mv => {
+            if (!pushed) { pushHistory(); pushed = true; }
+            const dx = (mv.clientX - sx) / scale, dy = (mv.clientY - sy) / scale;
+            const ldx = dx * cosT + dy * sinT, ldy = -dx * sinT + dy * cosT;
+            const lock = keepAspectDefault ? !mv.shiftKey : mv.shiftKey;
+            let nw = ow, nh = oh;
+            if (corner.includes("e")) nw = Math.max(10, ow + ldx);
+            if (corner.includes("w")) nw = Math.max(10, ow - ldx);
+            if (corner.includes("s")) nh = Math.max(8, oh + ldy);
+            if (corner.includes("n")) nh = Math.max(8, oh - ldy);
+            if (lock) nh = Math.max(8, nw / aspect);
+            const scx = corner.includes("e") ? (nw - ow) / 2 : -(nw - ow) / 2;
+            const scy = corner.includes("s") ? (nh - oh) / 2 : -(nh - oh) / 2;
+            const ncx = cx0 + scx * cosT - scy * sinT, ncy = cy0 + scx * sinT + scy * cosT;
+            item.x = Math.round((ncx - nw / 2) * 100) / 100; item.y = Math.round((ncy - nh / 2) * 100) / 100;
+            item.w = Math.round(nw * 100) / 100; item.h = Math.round(nh * 100) / 100;
+            box.style.left = `${item.x * scale}px`; box.style.top = `${item.y * scale}px`;
+            box.style.width = `${item.w * scale}px`; box.style.height = `${item.h * scale}px`;
+            if (bar) positionFloatingMiniBar(bar, box, pageNum);
+            setStatus(`Size: ${item.w.toFixed(1)} × ${item.h.toFixed(1)} pt`);
+          };
+          const onUp = () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); renderPageOverlays(pageNum); };
+          window.addEventListener("mousemove", onMove); window.addEventListener("mouseup", onUp);
+        });
+        box.appendChild(h);
+      });
+    }
+
+    // ---- Corner Resize for Dragged Text (Scales Font Size Smoothly, Opposite Corner Pinned) ----
+    function attachTextResizeHandles(box, type, item, pageNum, startSizePt) {
+      ["nw", "ne", "sw", "se"].forEach(corner => {
+        const h = document.createElement("div"); h.className = `resize-handle ${corner}`;
+        h.title = "Drag any corner to grow or shrink text size";
+        h.addEventListener("mousedown", ev => {
+          ev.stopPropagation(); ev.preventDefault();
+          const scale = getScale(), sx = ev.clientX, sy = ev.clientY;
+          const startL = type === "edit" ? (item.bbox[0] + item.dx) : item.x;
+          const startT = type === "edit" ? (item.bbox[1] + item.dy) : item.box_top;
+          const ow = Math.max(12, box.offsetWidth / scale), oh = Math.max(8, box.offsetHeight / scale);
+          const th = normDeg(item.rotation || 0) * Math.PI / 180, cosT = Math.cos(th), sinT = Math.sin(th);
+          const cx0 = startL + ow / 2, cy0 = startT + oh / 2;
+          const vx = corner.includes("e") ? ow : -ow, vy = corner.includes("s") ? oh : -oh, vLen2 = vx * vx + vy * vy;
+          let pushed = false; const bar = document.getElementById("activeMiniBar");
+          const onMove = mv => {
+            if (!pushed) { pushHistory(); pushed = true; if (type === "edit") item.auto_fit = false; }
+            const dx = (mv.clientX - sx) / scale, dy = (mv.clientY - sy) / scale;
+            const ldx = dx * cosT + dy * sinT, ldy = -dx * sinT + dy * cosT;
+            const rawF = ((vx + ldx) * vx + (vy + ldy) * vy) / vLen2;
+            const newSize = Math.max(5, Math.min(160, Math.round(startSizePt * Math.max(0.15, rawF) * 2) / 2));
+            const f = newSize / Math.max(startSizePt, 1), nw = ow * f, nh = oh * f;
+            const scx = corner.includes("e") ? (nw - ow) / 2 : -(nw - ow) / 2;
+            const scy = corner.includes("s") ? (nh - oh) / 2 : -(nh - oh) / 2;
+            const ncx = cx0 + scx * cosT - scy * sinT, ncy = cy0 + scx * sinT + scy * cosT;
+            const nl = Math.round((ncx - nw / 2) * 100) / 100, nt = Math.round((ncy - nh / 2) * 100) / 100;
+            item.size = newSize;
+            if (type === "edit") { item.dx = Math.round((nl - item.bbox[0]) * 100) / 100; item.dy = Math.round((nt - item.bbox[1]) * 100) / 100; syncEditTargetOrigin(item); }
+            else { item.x = nl; item.box_top = nt; syncNewTextMetrics(item); }
+            box.style.left = `${nl * scale}px`; box.style.top = `${nt * scale}px`; box.style.fontSize = `${newSize * scale}px`;
+            document.getElementById("sizeInput").value = newSize;
+            if (bar) positionFloatingMiniBar(bar, box, pageNum);
+            setStatus(`Text Size: ${newSize} pt`);
+          };
+          const onUp = () => { window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp); renderPageOverlays(pageNum); };
+          window.addEventListener("mousemove", onMove); window.addEventListener("mouseup", onUp);
+        });
+        box.appendChild(h);
+      });
+    }
+
+    function deleteOrResetSelected(t) {
+      if (!t) return;
+      pushHistory();
+      if (t.type === "edit") delete editsMap[t.id];
+      else if (t.type === "new") newTexts = newTexts.filter(x => x.id !== t.id);
+      else if (t.type === "whiteout") whiteouts = whiteouts.filter(x => x.id !== t.id);
+      else if (t.type === "image") images = images.filter(x => x.id !== t.id);
+      selected = null; renderPageOverlays(t.pageNum); updateEditCount(); setStatus("Removed item.");
+    }
+
+    // ---- Magnetic Alignment Guides & Dragging ----
+    function collectSnapTargets(pageNum, excludeId, editObj) {
+      const page = pagesData[pageNum];
+      const tx = [{ val: page.width / 2, label: "Page Center", kind: "page-center" }];
+      const ty = [{ val: page.height / 2, label: "Page Center", kind: "page-center" }];
+      if (editObj) {
+        tx.push({ val: editObj.bbox[0], label: "Orig Column", kind: "orig" });
+        ty.push({ val: editObj.origin[1], label: "Orig Row", kind: "orig" }, { val: editObj.bbox[1], label: "Orig Top", kind: "orig" });
+      }
+      page.spans.forEach(s => {
+        if (s.id === excludeId) return;
+        const ed = editsMap[s.id]; if (ed && ed.new_text === "") return;
+        const [x0, y0, x1, y1] = s.bbox;
+        const l = ed ? x0 + ed.dx : x0, t = ed ? y0 + ed.dy : y0, b = ed ? ed.origin[1] + ed.dy : s.origin[1];
+        const dom = ed ? document.getElementById(`drag_${s.id}`) : null;
+        const w = dom ? dom.offsetWidth / getScale() : (x1 - x0), h = dom ? dom.offsetHeight / getScale() : (y1 - y0);
+        tx.push({ val: l, label: "Left Edge", kind: "align" }, { val: l + w / 2, label: "Center", kind: "align" }, { val: l + w, label: "Right Edge", kind: "align" });
+        ty.push({ val: b, label: "Baseline", kind: "align" }, { val: t, label: "Top Edge", kind: "align" }, { val: t + h / 2, label: "Middle", kind: "align" });
+      });
+      newTexts.forEach(t => {
+        if (t.page_num !== pageNum || t.id === excludeId) return;
+        const dom = document.getElementById(`drag_${t.id}`);
+        const w = dom ? dom.offsetWidth / getScale() : t.text.length * t.size * 0.52, h = dom ? dom.offsetHeight / getScale() : t.size;
+        tx.push({ val: t.x, label: "Left Edge", kind: "align" }, { val: t.x + w / 2, label: "Center", kind: "align" }, { val: t.x + w, label: "Right Edge", kind: "align" });
+        ty.push({ val: t.y, label: "Baseline", kind: "align" }, { val: t.box_top, label: "Top Edge", kind: "align" }, { val: t.box_top + h / 2, label: "Middle", kind: "align" });
+      });
+      return { targetsX: tx, targetsY: ty };
+    }
+
+    function computeSnap(rawL, rawT, w, h, baseOff, targets) {
+      let bestX = null, bestY = null;
+      for (const off of [0, w / 2, w]) for (const t of targets.targetsX) {
+        const d = Math.abs(rawL + off - t.val), wt = t.kind === "orig" ? 0 : (t.kind === "page-center" ? 0.15 : 0.3);
+        if (d <= SNAP_THRESHOLD_PT && (!bestX || d + wt < bestX.score)) bestX = { snappedLeft: t.val - off, lineVal: t.val, label: t.label, kind: t.kind, score: d + wt };
+      }
+      for (const off of [baseOff, 0, h / 2, h]) for (const t of targets.targetsY) {
+        const d = Math.abs(rawT + off - t.val), wt = t.kind === "orig" ? 0 : (t.kind === "page-center" ? 0.15 : 0.3);
+        if (d <= SNAP_THRESHOLD_PT && (!bestY || d + wt < bestY.score)) bestY = { snappedTop: t.val - off, lineVal: t.val, label: t.label, kind: t.kind, score: d + wt };
+      }
+      return { left: bestX ? bestX.snappedLeft : rawL, top: bestY ? bestY.snappedTop : rawT, snapX: bestX, snapY: bestY };
+    }
+
+    function drawGuides(pageNum, res, origBbox, bx, by) {
+      const layer = document.getElementById(`guides_${pageNum}`); if (!layer) return [];
+      layer.innerHTML = ""; const scale = getScale();
+      if (origBbox) {
+        const g = document.createElement("div"); g.className = "orig-ghost";
+        g.style.cssText = `left:${origBbox[0] * scale}px;top:${origBbox[1] * scale}px;width:${(origBbox[2] - origBbox[0]) * scale}px;height:${(origBbox[3] - origBbox[1]) * scale}px;`;
+        layer.appendChild(g);
+      }
+      const labels = []; let origOnly = true;
+      if (res.snapX) { const l = document.createElement("div"); l.className = `guide-line x ${res.snapX.kind}`; l.style.left = `${res.snapX.lineVal * scale}px`; layer.appendChild(l); labels.push(res.snapX.label); if (res.snapX.kind !== "orig") origOnly = false; }
+      if (res.snapY) { const l = document.createElement("div"); l.className = `guide-line y ${res.snapY.kind}`; l.style.top = `${res.snapY.lineVal * scale}px`; layer.appendChild(l); labels.push(res.snapY.label); if (res.snapY.kind !== "orig") origOnly = false; }
+      if (labels.length) {
+        const b = document.createElement("div"); b.className = "snap-badge" + (origOnly ? " orig" : ""); b.textContent = labels.join(" • ");
+        b.style.left = `${Math.max(4, bx * scale)}px`; b.style.top = `${Math.max(4, (by + 6) * scale)}px`; layer.appendChild(b);
+      }
+      return labels;
+    }
+
+    function getObjectBySelection(type, id) {
+      if (type === "edit") return editsMap[id];
+      if (type === "new") return newTexts.find(t => t.id === id);
+      if (type === "whiteout") return whiteouts.find(w => w.id === id);
+      if (type === "image") return images.find(i => i.id === id);
+      return null;
+    }
+
+    function beginDragSession(downEv, type, id, pageNum, el, recordHist) {
+      const page = pagesData[pageNum], scale = getScale(), obj = getObjectBySelection(type, id); if (!obj) return;
+      const sx = downEv.clientX, sy = downEv.clientY;
+      const startL = type === "edit" ? (obj.bbox[0] + obj.dx) : obj.x;
+      const startT = type === "edit" ? (obj.bbox[1] + obj.dy) : (type === "new" ? obj.box_top : obj.y);
+      const wPt = el.offsetWidth / scale, hPt = el.offsetHeight / scale;
+      const baseOff = type === "edit" ? (obj.origin[1] - obj.bbox[1]) : (type === "new" ? obj.size * NEW_TEXT_BASELINE_RATIO : hPt);
+      const targets = collectSnapTargets(pageNum, id, type === "edit" ? obj : null);
+      let moved = false, fL = startL, fT = startT;
+
+      const onMove = mv => {
+        if (!moved && Math.hypot(mv.clientX - sx, mv.clientY - sy) < 2) return;
+        if (!moved) { moved = true; if (recordHist) pushHistory(); el.classList.add("dragging"); const bar = document.getElementById("activeMiniBar"); if (bar) bar.style.display = "none"; }
+        const rawL = Math.max(-wPt * 0.4, Math.min(page.width - wPt * 0.6, startL + (mv.clientX - sx) / scale));
+        const rawT = Math.max(-hPt * 0.4, Math.min(page.height - hPt * 0.6, startT + (mv.clientY - sy) / scale));
+        const snapRes = (snapEnabled && !mv.altKey) ? computeSnap(rawL, rawT, wPt, hPt, baseOff, targets) : { left: rawL, top: rawT, snapX: null, snapY: null };
+        fL = Math.round(snapRes.left * 100) / 100; fT = Math.round(snapRes.top * 100) / 100;
+        el.style.left = `${fL * scale}px`; el.style.top = `${fT * scale}px`;
+        const labels = drawGuides(pageNum, snapRes, type === "edit" ? obj.bbox : null, fL, fT + hPt);
+        setStatus(`X: ${fL.toFixed(1)} pt  Y: ${fT.toFixed(1)} pt${labels.length ? " • Snapped: " + labels.join(", ") : (mv.altKey ? " • Free (Alt)" : "")}`);
+      };
+      const onUp = () => {
+        window.removeEventListener("mousemove", onMove); window.removeEventListener("mouseup", onUp);
+        el.classList.remove("dragging"); const gl = document.getElementById(`guides_${pageNum}`); if (gl) gl.innerHTML = "";
+        if (moved) {
+          if (type === "edit") { obj.dx = Math.round((fL - obj.bbox[0]) * 100) / 100; obj.dy = Math.round((fT - obj.bbox[1]) * 100) / 100; syncEditTargetOrigin(obj); }
+          else if (type === "new") { obj.x = fL; obj.box_top = fT; syncNewTextMetrics(obj); }
+          else { obj.x = fL; obj.y = fT; }
+          renderPageOverlays(pageNum);
+        } else { const bar = document.getElementById("activeMiniBar"); if (bar) bar.style.display = "flex"; }
+      };
+      window.addEventListener("mousemove", onMove); window.addEventListener("mouseup", onUp);
+    }
+
+    // ---- Inline Text Editors ----
+    function openInlineInput(pageNum, leftPt, topPt, minW, sizePt, color, fontCss, bold, italic, initialVal, placeholder, onCommit) {
+      isEditingInline = true;
+      const overlay = document.getElementById(`overlay_${pageNum}`), scale = getScale();
+      const inp = document.createElement("input"); inp.type = "text"; inp.className = "inline-editor";
+      inp.value = initialVal; if (placeholder) inp.placeholder = placeholder;
+      inp.style.cssText = `left:${leftPt * scale}px;top:${(topPt * scale) - 2}px;min-width:${minW}px;font-size:${sizePt * scale}px;color:${color};font-family:${fontCss};font-weight:${bold ? "bold" : "normal"};font-style:${italic ? "italic" : "normal"};`;
+      overlay.appendChild(inp); inp.focus(); if (initialVal) inp.select();
+      let cancelled = false;
+      const finish = () => { if (!isEditingInline) return; isEditingInline = false; const v = inp.value; inp.remove(); onCommit(v, cancelled); };
+      inp.addEventListener("blur", finish);
+      inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } if (e.key === "Escape") { cancelled = true; inp.blur(); } });
+    }
+    function openInlineEditorForSpan(pageNum, span) {
+      const scale = getScale();
+      openInlineInput(pageNum, span.bbox[0], span.bbox[1], Math.max((span.bbox[2] - span.bbox[0]) * scale + 28, 90), span.size, span.color, cssFontFamily("auto", span.font, span.matched_cloud_font), span.bold, span.italic, span.text, "", (val, cancel) => {
+        if (cancel || val === span.text) return;
+        pushHistory(); const ed = ensureEditEntry(pageNum, span); ed.new_text = val; syncEditTargetOrigin(ed);
+        selected = { type: "edit", id: span.id, pageNum }; syncToolbarToItem(ed); updateEditCount(); renderPageOverlays(pageNum);
+      });
+    }
+    function openInlineEditorForEdit(pageNum, edit) {
+      const scale = getScale();
+      openInlineInput(pageNum, edit.bbox[0] + edit.dx, edit.bbox[1] + edit.dy, Math.max((edit.bbox[2] - edit.bbox[0]) * scale + 28, 90), edit.size, edit.color, cssFontFamily(edit.font_choice, edit.orig_font, edit.matched_cloud_font), edit.bold, edit.italic, edit.new_text, "", (val, cancel) => {
+        if (!cancel && val !== edit.new_text) { pushHistory(); edit.new_text = val; syncEditTargetOrigin(edit); }
+        selected = { type: "edit", id: edit.id, pageNum }; renderPageOverlays(pageNum);
+      });
+    }
+    function openNewTextCreator(pageNum, cx, cy) {
+      const size = Math.max(5, Math.min(160, parseFloat(document.getElementById("sizeInput").value) || 12));
+      const color = document.getElementById("colorInput").value, fontChoice = document.getElementById("fontSelect").value;
+      const boxTop = Math.max(0, cy - size * NEW_TEXT_BASELINE_RATIO);
+      openInlineInput(pageNum, cx, boxTop, 130, size, color, cssFontFamily(fontChoice, "arimo", "Arimo"), activeBold, activeItalic, "", "Type text...", (val, cancel) => {
+        const trimmed = val.trim(); if (cancel || !trimmed) return;
+        pushHistory(); const id = `new_${Date.now()}`;
+        const item = { id, page_num: pageNum, x: Math.round(cx * 100) / 100, box_top: Math.round(boxTop * 100) / 100, y: 0, rotation: 0, text: trimmed, size, color, font_choice: fontChoice, bold: activeBold, italic: activeItalic };
+        syncNewTextMetrics(item); newTexts.push(item); selected = { type: "new", id, pageNum }; setMode("edit"); updateEditCount(); renderPageOverlays(pageNum);
+      });
+    }
+    function openInlineEditorForNew(pageNum, item) {
+      openInlineInput(pageNum, item.x, item.box_top, 130, item.size, item.color, cssFontFamily(item.font_choice, "arimo", "Arimo"), item.bold, item.italic, item.text, "", (val, cancel) => {
+        const trimmed = val.trim();
+        if (!cancel) { if (!trimmed) { deleteOrResetSelected({ type: "new", id: item.id, pageNum }); return; } if (trimmed !== item.text) { pushHistory(); item.text = trimmed; syncNewTextMetrics(item); } }
+        selected = { type: "new", id: item.id, pageNum }; renderPageOverlays(pageNum);
+      });
+    }
+
+    // ---- Keyboard Shortcuts ----
+    window.addEventListener("keydown", e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f" && currentFileId) { e.preventDefault(); toggleFindBar(true); return; }
+      if (e.key === "Escape") {
+        if (document.getElementById("addFontModal").classList.contains("open")) { closeAddFontModal(); return; }
+        if (document.getElementById("signModal").classList.contains("open")) { closeSignModal(); return; }
+        if (document.getElementById("stampModal").classList.contains("open")) { closeStampModal(); return; }
+        if (mode === "place") { cancelPlacement(); return; }
+      }
+      if (isEditingInline || document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "SELECT") return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undoLast(); return; }
+      if (!selected) return;
+      const obj = getObjectBySelection(selected.type, selected.id); if (!obj) return;
+      if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); deleteOrResetSelected(selected); return; }
+      if (e.key === "Escape") { const pg = selected.pageNum; selected = null; renderPageOverlays(pg); return; }
+      if (e.key === "Enter" && (selected.type === "edit" || selected.type === "new")) { e.preventDefault(); selected.type === "edit" ? openInlineEditorForEdit(selected.pageNum, obj) : openInlineEditorForNew(selected.pageNum, obj); return; }
+      const step = e.shiftKey ? 5.0 : 0.5; let dx = 0, dy = 0;
+      if (e.key === "ArrowLeft") dx = -step; else if (e.key === "ArrowRight") dx = step; else if (e.key === "ArrowUp") dy = -step; else if (e.key === "ArrowDown") dy = step; else return;
+      e.preventDefault(); pushHistory();
+      if (selected.type === "edit") { obj.dx = Math.round((obj.dx + dx) * 100) / 100; obj.dy = Math.round((obj.dy + dy) * 100) / 100; syncEditTargetOrigin(obj); }
+      else if (selected.type === "new") { obj.x = Math.round((obj.x + dx) * 100) / 100; obj.box_top = Math.round((obj.box_top + dy) * 100) / 100; syncNewTextMetrics(obj); }
+      else { obj.x = Math.round((obj.x + dx) * 100) / 100; obj.y = Math.round((obj.y + dy) * 100) / 100; }
+      renderPageOverlays(selected.pageNum);
+    });
+
+    // ---- Apply & Download ----
+    async function applyAndDownload() {
+      if (!currentFileId) return;
+      const btn = document.getElementById("applyBtn"); btn.disabled = true; btn.textContent = "⏳ Exporting PDF...";
+      Object.values(editsMap).forEach(syncEditTargetOrigin);
+      newTexts.forEach(syncNewTextMetrics);
+
+      const fd = new FormData();
+      fd.append("file_id", currentFileId);
+      fd.append("edits_json", JSON.stringify(Object.values(editsMap)));
+      fd.append("new_texts_json", JSON.stringify(newTexts));
+      fd.append("whiteouts_json", JSON.stringify(whiteouts));
+      fd.append("images_json", JSON.stringify(images));
+
+      const res = await fetch("/api/apply", { method: "POST", body: fd });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        alert(err.detail || "Export error. Please re-upload and try again.");
+        btn.disabled = false; btn.textContent = "✅ Apply & Download"; return;
+      }
+      const blob = await res.blob(), url = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = url; a.download = `Edited_${currentFilename.replace(/\.pdf$/i, "")}.pdf`; a.click(); URL.revokeObjectURL(url);
+      btn.disabled = false; btn.textContent = "✅ Apply & Download";
+      setStatus("Downloaded! Curved flattening, shadows, 360° rotations & resized text saved cleanly.");
+    }
+  </script>
+</body>
+</html>

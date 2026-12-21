@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+cloudflare.exe
+backend/fonts_cache/
